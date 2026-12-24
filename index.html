@@ -337,6 +337,27 @@ body{overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none
 #rotateOv .ro-btn:active{transform:scale(.97)}
 #rotateOv .ro-msg{margin:0;min-height:19px;font-size:13px;line-height:1.5;color:#E8C98D}
 </style>
+<style id="v18-textures">
+/* ═ 18차: 신규 고딕 텍스처 — UI 흑철 판 · 석판 ═
+   원본: assets_v18/ui_iron_plate_tex.png · ui_slate_stone_tex.png
+   → 384px WebP 로 최적화(저채도·저투명 알파 굽기, assets_v18/opt/build_v18_assets.py).
+   텍스트는 각 요소의 ::before/자식(z-index 1)에 있어 질감 위에 그대로 놓인다 — 가독성 유지. */
+.dui{
+  --tex-iron:url("assets/v18_ui_iron_plate.webp") !important;
+  --tex-slab:url("assets/v18_ui_slate_stone.webp") !important;
+}
+/* 상단 HUD·설정 패널·모달·버튼(.plate/.plate.slab/.panel/.bar/.go): 위 변수 하나로 전부 교체됨.
+   스킬 링 베드만 기존 opacity .34 에 알파 .30 질감이 겹쳐 너무 옅어지므로 살짝 올린다 */
+.dui .sk .bed::before{opacity:.78}
+/* 설정 패널은 석판을 반복 타일로 (soft-light 유지) */
+.dui .panel{background:linear-gradient(180deg,rgba(38,42,49,.42),rgba(9,10,13,.2)),url("assets/v18_ui_slate_stone.webp") 0 0/384px 384px repeat,rgba(13,15,19,.9);background-blend-mode:normal,soft-light,normal}
+/* 거점 「검은 성소」 — 허브 패널·장비&룬/제련 카드·상세 팝업
+   sv-css 는 열 때 head 끝에 붙으므로 같은 특이도(.sv-btn.hot::before)는 sv-css 가 이긴다 → 붉은 주버튼은 그대로 */
+.sv-root .sv-pl::before{background:linear-gradient(180deg,rgba(60,66,75,.34),rgba(7,8,10,.5) 60%),url("assets/v18_ui_iron_plate.webp") 0 0/256px 256px repeat,var(--iron)}
+.sv-root .sv-sheet::before,.sv-root .sv-det::before{background:linear-gradient(180deg,rgba(88,94,104,.16),rgba(7,8,10,.42)),url("assets/v18_ui_slate_stone.webp") 0 0/384px 384px repeat,var(--slab)}
+.sv-root .sv-btn.hot::before{background:linear-gradient(180deg,rgba(214,90,78,.32),rgba(20,5,7,.55)),url("assets/v18_ui_iron_plate.webp") 0 0/256px 256px repeat,#5a1519}
+.sv-enter::before{background:linear-gradient(180deg,rgba(60,66,75,.34),rgba(7,8,10,.5) 60%),url("assets/v18_ui_iron_plate.webp") 0 0/256px 256px repeat,#0B0D11}
+</style>
 </head>
 <body>
 <div id="wrap">
@@ -14159,6 +14180,243 @@ fitWrap();
 setTimeout(fitWrap, 120);    // host shell may size the frame after first paint
 setTimeout(fitWrap, 600);
 requestAnimationFrame(loop);
+
+/* ═════════ 18차: 고딕 텍스처 VFX — 월영사신 초승달 브러시 · 먹 연기 잔향 ═════════
+   assets/v18_mr_crescent_brush.webp (512px) · assets/v18_ink_smoke_wisps.webp (448px)
+   검정 배경 VFX 2종은 밝기 기반 알파 마스킹(rim 알파 0) + globalCompositeOperation='lighter'
+   로만 그려 검정 사각형 경계가 생기지 않는다. 그리기 전용 — 판정·수치·타이밍 불변. */
+var V18 = (function(){
+  "use strict";
+  var D2R = Math.PI / 180;
+  var IMG = { cres: null, ink: null };
+  var CR_FALLBACK = { w:512, h:515, cx:0.6064, cy:0.392, rext:0.5163, a0:52, a1:229, mid:140.5, half:88.5 };
+  var CR = null;
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function eo3(t){ t=t<0?0:t>1?1:t; var r=1-t; return 1-r*r*r; }
+  function sstep(t){ t=t<0?0:t>1?1:t; return t*t*(3-2*t); }
+  function holdT(T,at,ms){ return T<at?T:T<at+ms?at+(T-at)*0.12:T-ms*0.88; }
+  function isReady(img){ return !!(img && img.complete !== false && (img.naturalWidth || img.width) > 0); }
+
+  /* ShadowV9.measure 와 같은 방식(알파 가중 최소제곱 원 → 빈 각도)으로 초승달 호를 잰다 */
+  function measure(img){
+    var n = 128, c = document.createElement("canvas"); c.width = c.height = n;
+    var g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, n, n);
+    var d; try{ d = g.getImageData(0, 0, n, n).data; }catch(e){ return null; }
+    var i, wt = new Float64Array(n*n), Q = 0, ax = 0, ay = 0;
+    for(i = 0; i < n*n; i++){ var a = d[i*4+3]; if(a > 60){ wt[i] = a; Q += a; ax += a*(i%n); ay += a*((i/n)|0); } }
+    if(Q < 20) return null;
+    ax /= Q; ay /= Q;
+    var cx = 0, cy = 0, r = 0, p;
+    for(p = 0; p < 3; p++){
+      var uu = 0, vv = 0, uv = 0, uz = 0, vz = 0;
+      for(i = 0; i < n*n; i++){
+        var w = wt[i]; if(!w) continue;
+        var u = (i%n) - ax, v = ((i/n)|0) - ay, z = u*u + v*v;
+        uu += w*u*u; vv += w*v*v; uv += w*u*v; uz += w*u*z; vz += w*v*z;
+      }
+      var q = 2*(uu*vv - uv*uv); if(Math.abs(q) < 1e-6) return null;
+      var A = (uz*vv - vz*uv)/q, B = (vz*uu - uz*uv)/q;
+      cx = ax + A; cy = ay + B; r = Math.sqrt(A*A + B*B + (uu+vv)/Q);
+      var sd = 0;
+      for(i = 0; i < n*n; i++){ if(!wt[i]) continue; sd += wt[i]*Math.pow(Math.hypot((i%n)-cx, ((i/n)|0)-cy) - r, 2); }
+      sd = Math.sqrt(sd/Q);
+      if(p < 2) for(i = 0; i < n*n; i++){ if(wt[i] && Math.abs(Math.hypot((i%n)-cx, ((i/n)|0)-cy) - r) > sd*2) wt[i] = 0; }
+    }
+    var hist = new Float64Array(180), tot = 0;
+    for(i = 0; i < n*n; i++){
+      var w2 = wt[i]; if(!w2) continue;
+      var ang = (Math.atan2(((i/n)|0) - cy, (i%n) - cx) * 180 / Math.PI + 360) % 360;
+      hist[(ang/2)|0] += w2; tot += w2;
+    }
+    var best = 0, bs = 0, run = 0;
+    for(i = 0; i < 360; i++){
+      if(hist[i % 180] < tot/180*0.14){ run++; if(run > best){ best = run; bs = i - run + 1; } } else run = 0;
+    }
+    var a0 = (bs + best) * 2, a1 = bs * 2 + 360;
+    while(a1 - a0 > 360) a1 -= 360;
+    var bins = new Float64Array(300);
+    for(i = 0; i < n*n; i++){
+      var w3 = wt[i]; if(!w3) continue;
+      var rr = Math.hypot((i%n) - cx, ((i/n)|0) - cy) / n;
+      bins[Math.min(299, (rr*100)|0)] += w3;
+    }
+    var k = 0, R1 = 0; while(R1 < 299 && (k += bins[R1]) < tot*0.985) R1++;
+    return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height,
+             cx: cx/n, cy: cy/n, rext: (R1+1)/100, mid: (a0+a1)/2, half: (a1-a0)/2 };
+  }
+
+  function loadOne(key, file){
+    var img = new Image();
+    img.onload = function(){ IMG[key] = img; if(key === "cres") CR = measure(img) || CR_FALLBACK; };
+    img.onerror = function(){ if(window.__assetRetry) window.__assetRetry(img); };
+    if(window.__assetWatch) window.__assetWatch(img);
+    img.src = "assets/" + file;
+  }
+  loadOne("cres", "v18_mr_crescent_brush.webp");
+  loadOne("ink", "v18_ink_smoke_wisps.webp");
+
+  /* 월영사신 V9 슬롯(crescent·lite)의 기존 호 위에 새 초승달 브러시를 'lighter' 로 겹친다.
+     좌표·시각·반지름은 ShadowV9.MAP 의 같은 항목을 읽어 기존 그림과 정확히 겹친다. */
+  function overlaySlot(g, jobName, slot, o){
+    var img = IMG.cres; if(!isReady(img) || !CR) return;
+    if(jobName !== "reaper" || typeof ShadowV9 === "undefined" || !ShadowV9.MAP) return;
+    var map = ShadowV9.MAP.mr, L = map && map[slot]; if(!L) return;
+    var T = o.T - (o.shift || 0);
+    var landedO = o.landT != null && o.landT >= 0;
+    if(T > L.end && !landedO) return;
+    var dir = o.dir < 0 ? -1 : 1, oa = o.alpha != null ? o.alpha : 1;
+    if(oa <= 0.01) return;
+    var c = CR;
+    for(var i = 0; i < L.length; i++){
+      var e = L[i], typ = e[1], q = e[4];
+      if(typ !== "crescent" && typ !== "lite") continue;
+      if(q.art || q.mid) continue;                 /* 낫·인장 등 다른 그림·화면 컷인 항목은 제외 */
+      var t = q.land ? (landedO ? o.landT - e[0] : -1) : T - e[0];
+      if(t < 0) continue;
+      var life = q.life || 420, tz = q.tail != null ? q.tail : 120;
+      if(t > life + tz) continue;
+      var x = o.x + e[2]*dir, y = o.y + e[3];
+      if(o.tx != null){
+        var d = (o.tx - o.x)*dir;
+        if(q.lim) x = o.x + (clamp(d, q.lim[0], q.lim[1]) + (q.off || 0))*dir;
+        else if(q.tgt) x = o.tx + (q.off || 0)*dir;
+      }
+      if(q.gnd && o.gy != null) y = o.gy + e[3];
+      var T2 = holdT(t, 90, q.hold != null ? q.hold : 45);
+      var p = T2 / life;
+      var R = (q.radius || 170) * (q.scale || 1);
+      var ang = q.angle || 0;
+      var want = clamp((q.span || c.half*2)/2, 12, 176);
+      var ky = clamp(Math.sin(Math.min(want, 90)*D2R) / Math.sin(Math.min(c.half, 90)*D2R), 0.45, 1.7);
+      var fl = q.flip ? -1 : 1;
+      var head = eo3(T2/95), tail = sstep((p - 0.42)/0.58), out = 1 - sstep((p - 0.5)/0.5);
+      if(out <= 0.004) continue;
+      var sw = (1 - head) * -34 * D2R * fl;
+      var grow = eo3(Math.min(1, T2/110));
+      var sc = 0.82 + 0.24 * grow;                 /* 등장 스케일 팝 */
+      var a = oa * out * (0.26 + 0.30 * grow);     /* 퇴장 페이드 */
+      g.save();
+      g.translate(x, y); g.scale(dir, 1); g.rotate(ang*D2R); g.scale(1, ky);
+      g.rotate(sw * 0.55);                         /* 호의 흐름을 따라 조금 돈다 */
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = clamp(a, 0, 1);
+      var H = c.half * D2R;
+      if(head < 0.995 || tail > 0.005){            /* 날이 지나간 만큼만 드러내고 꼬리부터 지운다 */
+        var lo = tail > 0.005 ? Math.min(1, tail*1.05) : 0, hi = head < 0.995 ? head : 1;
+        var B0 = -H - 0.25, B1 = H + 0.25;
+        g.beginPath(); g.moveTo(0, 0);
+        g.arc(0, 0, R*1.5, lerp(B0, B1, fl > 0 ? lo : 1 - hi), lerp(B0, B1, fl > 0 ? hi : 1 - lo));
+        g.closePath(); g.clip();
+      }
+      g.scale(1, (-fl) < 0 ? 1 : -1);              /* 기존 slash 와 같은 손방향 */
+      g.rotate(-c.mid * D2R);                      /* 호 가운데를 +x 로 정렬 */
+      var k = R / (c.rext * c.w) * sc;
+      g.drawImage(img, -c.cx*c.w*k, -c.cy*c.h*k, c.w*k, c.h*k);
+      g.restore();
+    }
+  }
+
+  /* 평타·스킬 코드 참격 호(arcs kind 'slash' · 월영사신 색) 위에 초승달 브러시 한 겹 */
+  function overlayCodeArc(a){
+    var img = IMG.cres; if(!isReady(img) || !CR) return;
+    var c = CR, q = a.t / a.dur, stage = a.stage || 0;
+    if(!(q >= 0) || q > 1) return;
+    var alpha = Math.min(1, (1 - q) * 1.7);
+    var size = (stage === 2 ? 292 : 250) * (0.8 + q*0.46) * (a.size || 1);
+    var rotBase = [0.02, -1.05, -0.09][stage] || 0, rotDir = stage === 1 ? -1 : 1;
+    var midSpr = -36.65;                           /* bakeBrushArc 호 가운데 (-2.02 + 0.74)/2 rad */
+    var R = 146/360 * size * (0.92 + 0.14*q);
+    ctx.save();
+    ctx.translate(a.x - cam + a.face*8, a.y);
+    ctx.scale(a.face, stage === 1 ? -1 : 1);
+    ctx.rotate(rotBase + rotDir*q*0.38 + rotDir*0.10*q);
+    ctx.rotate(midSpr*D2R + (-c.mid*D2R));
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = alpha * 0.45;
+    var k = R / (c.rext * c.w);
+    ctx.drawImage(img, -c.cx*c.w*k, -c.cy*c.h*k, c.w*k, c.h*k);
+    ctx.restore();
+  }
+
+  /* 먹 연기 한 점 — 'lighter' 합성 + 알파/스케일 페이드 (검정 배경은 0을 더하므로 상자 없음) */
+  function inkAt(g, x, y, size, rot, alpha){
+    var img = IMG.ink; if(!isReady(img) || !(alpha > 0.004)) return;
+    var gc = g.globalCompositeOperation, ga = g.globalAlpha;
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = clamp(ga * alpha, 0, 1);
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.drawImage(img, -size/2, -size/2, size, size);
+    g.restore();
+    g.globalCompositeOperation = gc; g.globalAlpha = ga;
+  }
+  function slotSeed(slot, m){ var v = typeof slot === "string" ? slot.charCodeAt(slot.length - 1) : (slot || 0); return (v % m) * 0.42; }
+
+  /* V9 pass 2 뒤에 한 번: 잔향(에코)·연계 빛·현재 스킬 등장/퇴장의 먹 연기 + 월영사신 초승달 겹침 */
+  function afterV9(){
+    if(!P) return;
+    var hasCres = isReady(IMG.cres) && CR, hasInk = isReady(IMG.ink);
+    if(!hasCres && !hasInk) return;
+    var g = ctx, gy = GROUND * 4/3, i, e, k, u, a;
+    g.save(); g.scale(0.75, 0.75); g.translate(-cam * 4/3, 0);
+    for(i = 0; i < 2; i++){                        /* 잔향은 오래된 것부터 — 현재 스킬 아래 */
+      e = v9Echo[(v9EchoI + i) & 1]; if(!e.on) continue;
+      if(hasCres && e.job === "reaper") overlaySlot(g, e.job, e.slot, e);
+      if(hasInk && e.dur > 0){
+        k = clamp(e.age / e.dur, 0, 1);
+        inkAt(g, e.x, e.y - 78 - 26*k, 300 * (0.72 + 0.42*k), slotSeed(e.slot, 7) + (i ? -1 : 1) * k * 0.9, 0.34 * e.alpha);
+      }
+    }
+    if(hasInk && v9Link.on){                       /* 연계 빛: 앞 스킬 자리 → 발밑으로 스며든다 */
+      u = v9Link.t / V9_LINK_MS;
+      a = Math.sin(Math.PI * Math.min(1, u*1.15 + 0.08));
+      if(a > 0.02){
+        inkAt(g, v9Link.x, v9Link.y + 8, 230 * (0.70 + 0.45*u), (u - 0.5) * 1.1, 0.30 * a);
+        inkAt(g, P.x * 4/3, gy - 84, 250 * (0.72 + 0.40*u), -(u - 0.5) * 0.9 + 0.6, 0.26 * a);
+      }
+    }
+    if(v9.on){
+      if(hasCres && v9.job === "reaper") overlaySlot(g, v9.job, v9.slot, v9);
+      if(hasInk){
+        a = v9.alpha == null ? 1 : v9.alpha;
+        var pulse = 4 * a * (1 - a);               /* a=0.5 에서 최대 — 등장·퇴장 페이드 구간에만 */
+        if(pulse > 0.02) inkAt(g, v9.x, v9.y - 92, 300 * (1.06 - 0.22*a), slotSeed(v9.slot, 5) + (1 - a) * 1.2, 0.34 * pulse);
+      }
+    }
+    g.restore();
+  }
+  /* drawAirFx pass 2 뒤: 월영사신 공중 베기('lite' 항목)의 초승달 겹침 */
+  function afterAir(){
+    if(!isReady(IMG.cres) || !CR) return;
+    var any = false;
+    for(var i = 0; i < 3; i++) if(airFx[i].on && airFx[i].job === "reaper") any = true;
+    if(!any) return;
+    ctx.save(); ctx.scale(0.75, 0.75); ctx.translate(-cam * 4/3, 0);
+    for(var j = 0; j < 3; j++) if(airFx[j].on && airFx[j].job === "reaper") overlaySlot(ctx, "reaper", "air", airFx[j]);
+    ctx.restore();
+  }
+  /* drawSlashFx 뒤: 코드 참격 호(월영사신) 겹침 */
+  function afterSlash(){
+    if(!isReady(IMG.cres) || !CR || typeof REAPER_C === "undefined") return;
+    for(var i = 0; i < arcs.length; i++){
+      var a = arcs[i];
+      if(a.kind !== "slash" || a.enemy || a.ink || a.color !== REAPER_C) continue;
+      if(!(a.t >= 0) || a.t > a.dur) continue;
+      overlayCodeArc(a);
+    }
+  }
+  return { afterV9: afterV9, afterAir: afterAir, afterSlash: afterSlash,
+           get cres(){ return IMG.cres; }, get ink(){ return IMG.ink; }, get geo(){ return CR; } };
+})();
+(function(){
+  var dv = drawV9;
+  drawV9 = function(pass){ dv(pass); if(pass === 2){ try{ V18.afterV9(); }catch(e){} } };
+  var da = drawAirFx;
+  drawAirFx = function(pass){ da(pass); if(pass === 2){ try{ V18.afterAir(); }catch(e){} } };
+  var ds = drawSlashFx;
+  drawSlashFx = function(){ ds(); try{ V18.afterSlash(); }catch(e){} };
+})();
 </script>
 <!-- ▼ 세로 모드 회전 안내 오버레이 (가로로 돌리면 CSS 미디어쿼리로 자동 숨김) -->
 <div id="rotateOv" role="dialog" aria-modal="true" aria-label="화면 회전 안내">
