@@ -1,0 +1,32 @@
+{
+  "name": "섀도우 액션 테스트",
+  "short_name": "섀도우액션",
+  "description": "섀도우 액션 프로토타입 15차 모바일 가로 테스트 빌드",
+  "lang": "ko",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#09080c",
+  "theme_color": "#09080c",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
