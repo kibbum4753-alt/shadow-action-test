@@ -450,7 +450,8 @@ const DarkUI = (() => {
 })();
 </script>
 <script>
-/* shadow-rig-v1.js — 「섀도우 액션 프로토타입」 2D 관절 캐릭터. 전역 ShadowRig 하나, 의존성 없음.
+/* shadow-rig-v1.js (v17) — 「섀도우 액션 프로토타입」 2D 관절 캐릭터. 전역 ShadowRig 하나, 의존성 없음.
+ * v17: 걷기·달리기를 새로 짰다(8장), 군주는 활공한다(8-2장), 동작은 언제나 지금 자세에서 바로 이어진다(7장 chain).
  * 단위: 시간 ms, 길이 1280×720 design px, 각도 도(°).
  * 각도 관례: 몸통·머리는 위를 향한 뼈라서 앞으로 숙이면 +. 팔·다리·무기는 아래로 늘어뜨린 상태가 0, 앞으로 들면 + (90 = 정면, 180 = 머리 위, 270 = 등 뒤).
  * 그리기 전용이다. 판정, 피해, 쿨, MP, 무적, 이동속도, 히트스톱 길이는 게임이 갖는다. out.hit 은 표시용이다.
@@ -476,13 +477,13 @@ const ShadowRig = (() => {
   /* ───────── 3. 직업별 기본 자세 ───────── */
   const BASE = {
     kn: { idle: { y: 3, l: 5, n: 1, A: 4, F: 24, W: 50, B: -14, G: 14, a: [-24], b: [20] },
-      run: { y: 7, l: 21, n: 2, A: -30, F: -8, W: -56, B: 6, G: 66, a: [0], b: [0] }, up: { y: 2, l: 4, n: -4, A: 20, F: 44, W: 20, B: 40, G: 80, a: [-22, 4, 48], b: [16, 30, 20] }, down: { y: 0, l: 10, n: 8, A: 60, F: 92, W: 130, B: 76, G: 110, a: [-28, 10, 30], b: [24, 6, 12] },
+      run: { x: 3, y: 2, l: 26, n: 6, A: -30, F: -8, W: -56, B: 2, G: 74, a: [0], b: [0] }, up: { y: 2, l: 4, n: -4, A: 20, F: 44, W: 20, B: 40, G: 80, a: [-22, 4, 48], b: [16, 30, 20] }, down: { y: 0, l: 10, n: 8, A: 60, F: 92, W: 130, B: 76, G: 110, a: [-28, 10, 30], b: [24, 6, 12] },
       dash: { x: 4, y: 26, l: 34, n: 10, A: -34, F: -18, W: -72, B: 30, G: 74, a: [-50, 3, 58], b: [40, 2, 0] } },
     dl: { idle: { y: 2, l: 3, n: 4, A: 34, F: 76, W: 177, B: -8, G: 30, a: [-12, 0, 40], b: [9, 0, 46] },
-      run: { y: 2, l: 10, n: 2, A: 30, F: 70, W: 168, B: -24, G: 6, a: [-26, 4, 58], b: [-6, 0, 54] }, up: { y: 0, l: -4, n: -6, A: 60, F: 100, W: 182, B: 60, G: 100, a: [-10, 0, 60], b: [6, 6, 60] }, down: { y: 0, l: 8, n: 8, A: 50, F: 96, W: 176, B: 70, G: 120, a: [-18, 6, 50], b: [4, 10, 50] },
+      run: { x: 4, y: 4, l: 21, n: 5, A: 34, F: 74, W: 160, B: -40, G: -14, a: [-34, 7, 66], b: [-15, 2, 62] }, up: { y: 0, l: -4, n: -6, A: 60, F: 100, W: 182, B: 60, G: 100, a: [-10, 0, 60], b: [6, 6, 60] }, down: { y: 0, l: 8, n: 8, A: 50, F: 96, W: 176, B: 70, G: 120, a: [-18, 6, 50], b: [4, 10, 50] },
       dash: { x: 6, y: 10, l: 30, n: 8, A: 10, F: 50, W: 140, B: -40, G: -10, a: [-52, 10, 74], b: [-34, 6, 70] }, reign: { h: 28, y: 0, l: -4, n: -8, A: 112, F: 152, W: 181, B: 112, G: 158, a: [-14, 0, 58], b: [6, 4, 62] } },
     mr: { idle: { y: 9, l: 19, n: 6, A: 16, F: 74, W: 204, B: 10, G: 60, g: 1, a: [-27], b: [23] },
-      run: { y: 21, l: 41, n: 13, A: -48, F: -34, W: 262, B: 4, G: 66, a: [0], b: [0] }, up: { y: 6, l: 10, n: 0, A: 10, F: 40, W: 330, B: 50, G: 90, a: [-26, 6, 56], b: [18, 36, 24] }, down: { y: 4, l: 20, n: 10, A: 120, F: 160, W: 224, B: 90, G: 130, g: 1, a: [-32, 14, 36], b: [22, 8, 14] },
+      run: { x: 4, y: 2.4, l: 37, n: 12, A: -48, F: -34, W: 262, B: 0, G: 74, a: [0], b: [0] }, up: { y: 6, l: 10, n: 0, A: 10, F: 40, W: 330, B: 50, G: 90, a: [-26, 6, 56], b: [18, 36, 24] }, down: { y: 4, l: 20, n: 10, A: 120, F: 160, W: 224, B: 90, G: 130, g: 1, a: [-32, 14, 36], b: [22, 8, 14] },
       dash: { x: 8, y: 38, l: 46, n: 18, A: -30, F: -14, W: 268, B: 20, G: 60, a: [-60, 3, 66], b: [44, 2, 0] }, moon: { y: 27, l: 31, n: 9, A: 2, F: 46, W: 296, B: 24, G: 70, a: [-38], b: [34] } } };
 
   /* ───────── 4. 동작 클립 ─────────  k(시각, 자세 변화, 1=그 키에 부딪히듯 도착)
@@ -569,17 +570,17 @@ const ShadowRig = (() => {
 
   /* ───────── 5. 직업 성격 ───────── */
   const CLS = {
-    kn: { name: '흑검의 기사', bulk: 1.1, hover: null, blend: 90, breath: [2700, 1.5, 1.6], stride: [96, 222], runV: 477, duty: .42, inert: 1, runAmp: [15, 40], bob: [2.4, 6.4], lift: [8, 30],
+    kn: { name: '흑검의 기사', bulk: 1.1, hover: null, blend: 120, breath: [2700, 1.5, 1.6], stride: [124, 250], runV: 477, duty: [.60, .315], inert: 1, runAmp: [17, 38], bob: [1.6, 3.3], lift: [10, 31], rise: [2.4, 0], land: [36, 38], toe: [30, 36], heel: [12, 7], kick: [.45, .62], twist: [1.6, 3.4],
       cape: { len: 148, w0: 17, w1: 62, drag: .050, g: 2500, wind: 90, back: 860, cover: .60, flap: 2, seed: 1 }, ghost: ['#D8414E', '#5C1420'], life: 150, eye: '#FF4A3D', accent: '#8A1B27', lining: '#7A1520', lining2: '#3A0A12',
       rib: { w: .36, body: .78, cols: ['#7DF9FF', '#3F7DFF', '#9B5CFF', '#D05BFF'], v0: 1.1, v1: 3.2 }, tip: [0, 150], low: [[0, 152]], grip2: -17 },
-    dl: { name: '죽음의 군주', bulk: 1, hover: [-13, 6, 2300], blend: 120, breath: [3300, 1.3, 1.2], stride: [240, 420], runV: 491, duty: .37, inert: .75, runAmp: [0, 0], bob: [0, 0], lift: [0, 0],
+    dl: { name: '죽음의 군주', bulk: 1, hover: [-13, 6, 2300], blend: 130, breath: [3300, 1.3, 1.2], stride: [300, 470], runV: 491, duty: [.6, .37], rise: [0, 0], land: [0, 0], toe: [0, 0], heel: [0, 0], kick: [0, 0], twist: [0, 1.6], inert: .75, runAmp: [0, 0], bob: [0, 0], lift: [0, 0],
       cape: { len: 150, w0: 22, w1: 92, drag: .058, g: 1700, wind: 170, back: 700, cover: .64, flap: 4, seed: 4 }, ghost: ['#7A45FF', '#7B3FD4'], life: 230, eye: '#6BFFD4', accent: '#4B2A8C', lining: '#4A2A8E', lining2: '#1D0F40',
       rib: { w: 0, body: 0, cols: ['#6BFFD4', '#7A45FF', '#4B2A8C'], v0: .7, v1: 2.4, wave: 19 }, tip: [0, 114], low: [[-3, 143], [-29, 129], [26, 101]], grip2: -30 },
-    mr: { name: '월영사신', bulk: .86, hover: null, blend: 80, breath: [1900, 1.6, 1.4], stride: [104, 225], runV: 536, duty: .34, inert: .6, runAmp: [12, 30], bob: [2, 4.4], lift: [9, 36],
+    mr: { name: '월영사신', bulk: .86, hover: null, blend: 100, breath: [1900, 1.6, 1.4], stride: [128, 272], runV: 536, duty: [.58, .29], inert: .6, runAmp: [14, 34], bob: [1.5, 3], lift: [11, 33], rise: [6, 0], land: [36, 38], toe: [30, 38], heel: [10, 5], kick: [.45, .64], twist: [1.6, 3.6],
       cape: { len: 146, w0: 18, w1: 86, drag: .066, g: 2050, wind: 130, back: 820, cover: .50, flap: 6, seed: 7 }, ghost: ['#8FD6FF', '#7A45FF'], life: 190, eye: '#FF4650', accent: '#7A1422', lining: '#7C1424', lining2: '#360812',
       rib: { w: .36, body: .74, cols: ['#D8F6FF', '#66E6FF', '#7C5CFF', '#7C5CFF'], v0: 1.0, v1: 3.4 }, tip: [-102, 58], low: [[0, 108], [-66, 102], [-104, 56]], grip2: -34 },
   };
-  for (const c in CLS) { const p = CLS[c]; p.cape.len *= Z; p.cape.w0 *= Z; p.cape.w1 *= Z; p.grip2 *= Z; p.tip = p.tip.map(v => v * Z); p.low = p.low.map(q => q.map(v => v * Z)); p.stride = p.stride.map(v => v * Z); p.lift = p.lift.map(v => v * Z); p.rib.v0 *= ZK; p.rib.v1 *= ZK; }
+  for (const c in CLS) { const p = CLS[c]; p.cape.len *= Z; p.cape.w0 *= Z; p.cape.w1 *= Z; p.grip2 *= Z; p.tip = p.tip.map(v => v * Z); p.low = p.low.map(q => q.map(v => v * Z)); p.stride = p.stride.map(v => v * Z); p.lift = p.lift.map(v => v * Z); p.land = p.land.map(v => v * Z); p.twist = p.twist.map(v => v * Z); p.rib.v0 *= ZK; p.rib.v1 *= ZK; }
   const ALIAS = { rp: 'mr', knight: 'kn', lord: 'dl', mage: 'dl', reaper: 'mr' }, cid = c => K[c] ? c : ALIAS[c] || 'kn';
 
   /* ───────── 6. 실루엣 파츠 ───────── 관절 원점 기준, 오른쪽이 앞. [x, y, 1] = 뾰족한 점, 나머지는 매끈하게 잇는다 */
@@ -588,7 +589,7 @@ const ShadowRig = (() => {
     let A = 0; for (let i = 0; i < o.length; i += 2) { const j = (i + 2) % o.length; A += o[i] * o[j + 1] - o[j] * o[i + 1]; } if (A < 0) { const r = []; for (let i = o.length - 2; i >= 0; i -= 2) r.push(o[i], o[i + 1]); return Float32Array.from(r); } return Float32Array.from(o);
   }
   // 뼈 번호: S 배열에서 [x, y, 각] 세 칸씩
-  const BN = { pel: 0, tor: 1, che: 2, nec: 3, hea: 4, ua: 5, fa: 6, ha: 7, we: 8, ub: 9, fb: 10, hb: 11, ta: 12, sa: 13, fo: 14, tb: 15, sb: 16, fob: 17 }, NB = 18, S0 = NB * 3, CN = 6, SC = S0 + 10, SZ = SC + CN * 4;
+  const BN = { pel: 0, tor: 1, che: 2, nec: 3, hea: 4, ua: 5, fa: 6, ha: 7, we: 8, ub: 9, fb: 10, hb: 11, ta: 12, sa: 13, fo: 14, tb: 15, sb: 16, fob: 17 }, NB = 18, S0 = NB * 3, CN = 6, SC = S0 + 11, SZ = SC + CN * 4;
   const mirror = a => a.map(p => [-p[0], p[1], p[2]]);
   const P = {
     // v8 기사: 판금을 두껍게 겹쳤다. 뼈 길이, 키, 날끝, 발 위치는 7차와 같다. t로 시작하는 묶음은 판금 텍스처를 입힐 조각
@@ -674,7 +675,7 @@ const ShadowRig = (() => {
       act: null, T: 0, hA: 0, rate: 1, trav: 0, arrived: false, combo: 0, since: 1e9, hold: 0, debt: 0, hi: 0, hang: 0, rel: false, buf: false, auto: false, cmdA: false, cmdS: false, pAct: '', pSlot: 0,
       loco: f64(N), src: f64(N), cur: f64(N), prv: f64(N), vel: f64(N), r: f64(N), rv: f64(N), rt: 1e9, rw: 5 / 90, rk: 1,
       wRun: 0, wArm: 0, wAir: 0, wDash: 0, wSt: 0, spd: 0, phi: 0, gait: false, face: 1, land: 0, landV: 0, skx: 0, skv: 0, pvx: 0, cw: 0,
-      fx: f64(2), fy: f64(2), fp: f64(2), fm: new Uint8Array(2), ft: f64(2), f0: f64(2), fS: new Uint8Array(2), fl: f64(2), fq: f64(2), S: f64(SZ),
+      fx: f64(2), fy: f64(2), fp: f64(2), fm: new Uint8Array(2), ft: f64(2), f0: f64(2), fS: new Uint8Array(2), fl: f64(2), fq: f64(2), fg: f64(2), S: f64(SZ), tw: 0, rob: 0, c0: f64(N), cv: f64(N), chain: false, pu: 0, sd: 5,
       cx: f64(CN * 2), cy: f64(CN * 2), ox: f64(CN * 2), oy: f64(CN * 2), cAcc: 0,
       pfx0: 0, pfx1: 0, pfy0: 0, pfy1: 0, pfp0: 0, pfp1: 0, trx: 0, jx: 0, jy: 0, hv: 0, digging: false, stance: false, dash: false, pAir: false, gT2: undefined, world: false, fb: 0, fbOn: false, fw: 0, pdir: 0, acc: 0, pvv: 0, inl: 0, inv: 0, dead: false, dAuto: false, noFade: false, hk: 1, mp: f64(PN * 8), mi: 0, mT: 0, mT2: 0, mn: 0, thud: 0, vyf: 0,
       rx: f64(128), ry: f64(128), qx: f64(128), qy: f64(128), rtm: f64(128), rkv: f64(128), rn: 0, rh: 0, ltx: 0, lty: 0, tv: 0, em: f64(5 * 6), ei: 0, eT: 0, core: 0, gh, gi: 0, gT: -1, cam: { on: false, age: 0, p: null, g: false, dir: 1 },
@@ -685,12 +686,26 @@ const ShadowRig = (() => {
   /* 관성 블렌딩: 바뀌는 순간의 차이를 속도째 이어받아 80~120ms 안에 녹인다. 각도는 가까운 쪽으로 돈다 */
   const ANG = new Uint8Array(N); for (const k of ['spin', 'sa', 'ea', 'wr', 'sb', 'eb', 'turn']) ANG[C[k]] = 1;
   function inherit(s, ms) { s.rk = 1; s.rw = 5 / ms; s.rt = 0; for (let c = 0; c < 22; c++) { let d = s.cur[c] - s.src[c]; if (ANG[c]) d = ((d + 180) % 360 + 360) % 360 - 180; s.r[c] = d; s.rv[c] = clamp(s.vel[c], -1.6, 1.6); } s.r[13] = s.cur[13] - s.src[13]; s.rv[13] = 0; for (let c = 14; c < 20; c++) { s.r[c] = 0; s.rv[c] = 0; } }
+  /* v17 이어 달리기: 새 동작의 첫 구간을 '대기 자세 → 첫 키'가 아니라 '지금 자세 → 첫 키'로 바꾼다. 속도도 이어받는다.
+   * 첫 키가 너무 가까우면(CHAIN보다 짧으면) 남은 차이를 스프링이 blend 동안 녹인다. 그래서 어느 동작에서 끊어도 서 있는 자세를 거치지 않는다 */
+  const CHAIN = 110;
+  function link(s, d, ms) {
+    const q = s.hA / d.ref / s.rate, h = d.t[1], k = clamp(h * q / CHAIN, 0, 1); s.chain = true; s.rk = 1; s.rw = 5 / ms; s.rt = 0;
+    for (let c = 0; c < N; c++) {
+      let f = s.cur[c] - d.V[c]; if (ANG[c]) f = ((f + 180) % 360 + 360) % 360 - 180; const foot = c > 13 && c < 20, a = d.V[c] + f * (c === 13 ? 1 : k), sl = (d.V[N + c] - a) / h, lim = 2.2 * abs(sl) + .12;
+      s.c0[c] = a; s.cv[c] = foot ? 0 : clamp(s.vel[c] * q, -lim, lim); s.r[c] = foot || c === 13 ? 0 : f * (1 - k); s.rv[c] = foot || c === 13 ? 0 : clamp(s.vel[c], -1.6, 1.6) * (1 - k);
+    }
+  }
+  /* ev와 같다. 첫 구간만 link가 잡아 둔 출발 자세를 쓴다 */
+  function evs(s, d, T, out, from, to) {
+    const h = d.t[1]; if (!s.chain || T >= h) { ev(d, T, out, from, to); return; } const u = T > 0 ? T / h : 0, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = (u3 - 2 * u2 + u) * h, e = 3 * u2 - 2 * u3, f = (u3 - u2) * h; for (let c = from; c < to; c++) out[c] = a * s.c0[c] + b * s.cv[c] + e * d.V[N + c] + f * d.I[N + c];
+  }
   const tt = s => s.T <= s.hA ? s.T * s.act.ref / s.hA : s.act.ref + s.T - s.hA;
   function settle(s) { if (s.act && s.trav && !s.arrived) { const c = s.trav * evT(s.act.tv, tt(s)) * s.dir; s.out.commit += c; s.x += c; } s.trav = 0; }
   function start(s, d, o) {
     if (s.dead && d.kind !== 'die') return s;
     if (o.dir) s.dir = o.dir < 0 ? -1 : 1; settle(s); s.act = d; s.T = 0; s.hA = o.hitAt > 0 ? o.hitAt : d.ref; s.rate = o.speed || 1; s.trav = d.tv ? o.travel || 0 : 0; s.arrived = !!o.arrived; s.hold = s.debt = 0; s.hi = 0; s.hang = 0; s.rel = false; s.buf = false; s.gT = -1; s.cw = 0; s.fx[0] = s.pfx0; s.fx[1] = s.pfx1; s.fy[0] = s.pfy0; s.fy[1] = s.pfy1; s.fp[0] = s.pfp0; s.fp[1] = s.pfp1; s.fm[0] = s.fm[1] = 0;
-    ev(d, 0, s.src, 0, N); inherit(s, d.kind === 'attack' ? min(80, .8 * s.hA) : d.kind === 'hurt' ? 70 : d.kind === 'die' ? 140 : min(s.p.blend, .8 * s.hA)); return s;
+    link(s, d, d.kind === 'attack' ? min(100, .9 * s.hA) : d.kind === 'hurt' ? 70 : d.kind === 'die' ? 140 : min(s.p.blend, .8 * s.hA)); return s;
   }
   const nextCombo = s => s.act && s.act.combo ? s.act.combo % 3 + 1 : s.since < 420 && s.combo ? s.combo % 3 + 1 : 1, NO = {};
   const go = (s, n, o) => { s.combo = n; s.since = 0; return start(s, K[s.cls][n - 1], o); };
@@ -710,28 +725,37 @@ const ShadowRig = (() => {
   /* 죽음: 무너져 쓰러진 자세로 멈춘다. fade:false면 사라지지 않는다. revive를 부를 때까지 다른 동작을 받지 않는다 */
   function die(s, o = NO) { if (s.dead) return s; s.combo = 0; s.dead = true; s.noFade = o.fade === false; s.thud = 0; return start(s, BY[s.cls].die, o); }
   function revive(s) { if (!s.dead) return s; s.dead = s.dAuto = false; s.out.dead = s.out.done = false; cancel(s); s.rw = 5 / 220; return s; }
-  function cancel(s) { settle(s); s.act = null; s.rel = false; s.buf = false; s.hold = s.debt = 0; s.src.set(s.loco); inherit(s, 100); }
+  /* v17: 진행 중인 동작이 없으면 아무 일도 하지 않는다. 게임이 달리는 동안 매 프레임 불러도 관성 블렌딩이 되감기지 않는다 */
+  function cancel(s) { if (!s.act) { s.buf = false; return; } settle(s); if (!s.rel) release(s); s.act = null; s.rel = false; s.buf = false; s.hold = s.debt = 0; s.src.set(s.loco); inherit(s, 130); }
+  /* 동작이 끝나면 발은 지금 있는 자리에서 걸음으로 넘어간다 */
+  function release(s) { for (let i = 0; i < 2; i++) { s.fm[i] = 0; s.fS[i] = 1; } s.fx[0] = s.pfx0; s.fx[1] = s.pfx1; s.fy[0] = s.pfy0; s.fy[1] = s.pfy1; s.fp[0] = s.pfp0; s.fp[1] = s.pfp1; s.cw = 0; s.gait = false; }
 
   /* ───────── 8. 대기·걷기·달리기 ───────── */
   const gW = new Float64Array(2);
   function locomotion(s, dt, dx) {
     const p = s.p, B = BP[s.cls], L = s.loco, v = abs(s.vx), hov = !!p.hover;
     // 돌아서는 동안(속도와 바라보는 방향이 반대)은 걷지 않고 두 발로 버틴다. 돌아선 뒤 발 위치에 맞춰 걸음을 다시 시작한다
-    const mov = v > 14 && !s.air ? 1 : 0, brk = mov && s.vx * s.dir < 0, go1 = mov && !brk && s.pdir === s.dir ? 1 : 0, sp = clamp(v / p.runV, 0, 1.15); s.pdir = s.dir; s.wRun = clamp(s.wRun + (mov ? dt / 150 : -dt / 170), 0, 1); s.spd += (sp - s.spd) * (1 - Math.exp(-dt / 70));
+    const mov = v > 22 && !s.air ? 1 : 0, brk = mov && s.vx * s.dir < 0, go1 = mov && !brk && s.pdir === s.dir ? 1 : 0, sp = clamp(v / p.runV, 0, 1.15); s.pdir = s.dir; s.wRun = clamp(s.wRun + (mov ? dt / 130 : -dt / 160), 0, 1); s.spd += (sp - s.spd) * (1 - Math.exp(-dt / (sp > s.spd ? 60 : 45)));
     s.wAir = clamp(s.wAir + (s.air ? dt / 100 : -dt / 90), 0, 1); s.wDash = clamp(s.wDash + (s.dash ? dt / 70 : -dt / 130), 0, 1); s.wSt = clamp(s.wSt + (s.stance ? dt / 170 : -dt / 200), 0, 1);
-    const wr = ss(s.wRun), k = clamp(s.spd, 0, 1), rs = clamp((s.spd - .3) / .62, 0, 1), S = lerp(p.stride[0], p.stride[1], rs), ds = lerp(.6, p.duty, rs), run = hov ? wr * (.45 + .55 * k) : wr * (.16 + .84 * ss(k)), arm = ss(s.wArm = clamp(s.wArm + (mov && s.spd > .5 ? dt / 170 : -dt / 210), 0, 1));
+    const wr = ss(s.wRun), k = clamp(s.spd, 0, 1), rs = clamp((s.spd - .3) / .62, 0, 1), S = lerp(p.stride[0], p.stride[1], rs), ds = lerp(p.duty[0], p.duty[1], rs), run = hov ? wr * (.45 + .55 * k) : wr * (.16 + .84 * ss(k)), arm = ss(s.wArm = clamp(s.wArm + (mov && s.spd > .28 ? dt / 120 : -dt / 170), 0, 1));
     // 위상은 실제로 움직인 거리만큼만 나아간다
     if (go1 || s.gait) s.phi += dx * s.dir / S; s.phi -= floor(s.phi); const ph = s.phi, w2 = TAU * ph;
     const I = B.idle, R = B.run, M = s.cls === 'mr' ? B.moon : s.cls === 'dl' ? B.reign : I, st = ss(s.wSt);
     for (let c = 0; c < N; c++) { let a = I[c] + (M[c] - I[c]) * st; a += (R[c] - a) * (c > 7 && c < 14 ? arm : run); L[c] = a; }
     // 대기: 숨, 체중 이동, 무기 끝 흔들림
     const br = sin(s.clock / p.breath[0] * TAU), b2 = sin(s.clock / (p.breath[0] * 2.3) * TAU + 1), iw = 1 - run; L[1] += (br * p.breath[2] * .7) * iw; L[0] += b2 * 1.6 * iw; L[6] -= br * p.breath[1] * iw; L[7] += br * p.breath[1] * .8 * iw; L[8] += br * 1.8 * iw; L[9] -= br * 1.4 * iw; L[11] -= br * 2.2 * iw; L[10] += sin(s.clock / p.breath[0] * TAU - .9) * 1.6 * iw;
-    // 달리기: 골반은 착지 직후 가장 낮고 팔은 다리와 반대로 흔든다
-    const bob = lerp(p.bob[0], p.bob[1], rs), low = lerp(.05, .185, rs); L[1] += bob * cos(2 * TAU * (ph - low)) * wr; const am = lerp(p.runAmp[0], p.runAmp[1], rs) * wr, sw = cos(w2 + .25); L[8] -= sw * am * .3 * arm;  L[10] += sin(w2 + .25) * am * .12; L[11] += sw * am; L[12] += (sw * .5 + .5) * am * .5; L[6] += sin(2 * w2) * 1.6 * wr; L[5] += cos(2 * w2 + .6) * 1.4 * wr; L[7] -= cos(2 * w2 + .6) * 1.2 * wr;
+    /* 걸음: 골반은 걷기에서 두 발이 벌어질 때, 달리기에서 디딤 한가운데(q = duty / 2)에 가장 낮다. 팔은 다리와 반대로, 어깨와 골반은 서로 반대로 비튼다 */
+    const sw = cos(w2 + .3), s2 = 2 * w2; s.tw = hov ? 0 : lerp(p.twist[0], p.twist[1], rs) * wr * sw; s.rob = 0;
+    if (!hov) { const bob = lerp(p.bob[0], p.bob[1], rs), low = lerp(.05, ds * .5, ss(rs)), am = lerp(p.runAmp[0], p.runAmp[1], rs) * wr; L[1] += (bob * cos(s2 - 2 * TAU * low) - lerp(p.rise[0], p.rise[1], rs)) * wr; L[0] += sin(s2 - .6) * 1.1 * rs * wr; L[8] -= sw * am * .34 * arm; L[9] += (.5 - .5 * sw) * am * .16 * arm; L[10] += cos(w2 - .55) * am * .20 * arm; L[11] += sw * am; L[12] += (sw * .5 + .5) * am * .55; L[5] += cos(s2 + .6) * 1.3 * wr; L[6] += sin(s2 + .4) * 1.5 * wr; L[7] -= (cos(s2 + .1) * 1.5 + sin(s2 + .4) * .8) * wr; }
     // 가감속 관성: 출발할 때 상체가 뒤에 남고, 멈출 때 앞으로 쏠린다
     { const a = dt > 0 ? clamp((s.vx - s.pvv) * s.dir / dt, -6, 6) : 0; s.pvv = s.vx; if (dt > 0) s.acc += (a - s.acc) * (1 - Math.exp(-dt / 45)); const tg = s.air || s.wDash > .3 ? 0 : clamp(-s.acc * 4.2, -11, 12) * p.inert; s.inv += (.00030 * (tg - s.inl) - .026 * s.inv) * dt; s.inl += s.inv * dt; L[5] += s.inl * .45; L[6] += s.inl * .55; L[7] -= s.inl * .35; L[0] -= s.inl * .35; }
-    // 부유: 다리는 흔들지 않는다. 늘어뜨린 채 아주 조금 흔들리고 속도만큼 뒤로 밀린다
-    if (hov) { const z = s.clock / 1000; L[14] += sin(z * 2.1) * 2.2 - s.inl * .6; L[17] += sin(z * 2.1 + 1.1) * 2.6 - s.inl * .8; L[16] += sin(z * 1.7) * 3; L[19] += sin(z * 1.7 + .9) * 3; }
+    /* 8-2. 군주의 활공: 걷지 않는다. 떠오르고 가라앉으며 앞뒤로 밀려 간다. 골반 → 가슴 → 머리 → 지팡이 → 소매 → 발의 순서로 조금씩 늦게 따라온다 */
+    if (hov) {
+      const z = s.clock / 1000, g = wr * k, lag = s.inl; L[14] += sin(z * 2.1) * 2.2 * iw - lag * 1.1; L[17] += sin(z * 2.1 + 1.1) * 2.6 * iw - lag * 1.4; L[16] += sin(z * 1.7) * 3; L[19] += sin(z * 1.7 + .9) * 3;
+      L[2] -= (4 + 6 * sin(w2)) * g; L[0] += 5.5 * cos(w2 - .5) * g; L[4] += 1.6 * sin(w2 - .3) * g; L[5] += 2.8 * sin(w2 - .75) * g; L[6] += 3.4 * sin(w2 - 1.25) * g; L[7] -= 3.6 * sin(w2 - 1.0) * g;
+      L[8] += (6.5 * sin(w2 - 1.7) - lag * .5) * g; L[9] += 4 * sin(w2 - 2.1) * g; L[10] -= (7 * sin(w2 - 2.2) + lag * 1.3) * wr; L[11] += (13 * sin(w2 - 2.0) - lag * 1.6) * wr; L[12] += (9 + 11 * sin(w2 - 2.7)) * g;
+      L[14] += 7 * sin(w2 - 2.3) * g; L[17] += 9 * sin(w2 - 2.9) * g; L[15] -= 3 * (1 + sin(w2 - 2.3)) * g; L[16] += 7 * sin(w2 - 2.6) * g; L[19] += 8 * sin(w2 - 3.1) * g; s.tw = 1.6 * Z * sin(w2 - 1.2) * g; s.rob = 9 * g + min(4, abs(lag) * .5);
+    } else if (s.cls === 'mr') s.rob = 2.6 * wr * k;
     if (s.air) s.vyf = s.wAir < .2 ? s.vy : s.vyf + (s.vy - s.vyf) * (1 - Math.exp(-dt / 45));   // 착지하면 마지막 값을 쥐고 있다. vy가 0이 되어도 자세가 튀지 않는다
     if (s.wAir > 0) { const a = ss(s.wAir), f = ss(clamp((s.vyf + 260) / 520, 0, 1)); for (let c = 0; c < N; c++) { const t = lerp(B.up[c], B.down[c], f); L[c] += (t - L[c]) * a; } }
     if (s.wDash > 0) { const a = ss(s.wDash); for (let c = 0; c < N; c++) L[c] += (B.dash[c] - L[c]) * a; }
@@ -741,19 +765,26 @@ const ShadowRig = (() => {
     /* 발: 땅에 닿은 발은 월드 좌표에 못 박는다. 떠 있는 동안에만 옮긴다 */
     const fw = s.act && !s.rel ? 1 : 0;
     if (hov || s.wAir > .02 || s.wDash > .02) { const q = 1 - Math.exp(-dt / 38); for (let i = 0; i < 2; i++) { const c = 14 + i * 3; s.fx[i] += dx; s.fx[i] += (s.x + L[c] * s.dir - s.fx[i]) * q; s.fy[i] += (L[c + 1] - s.fy[i]) * q; s.fp[i] += (L[c + 2] - s.fp[i]) * q; s.fm[i] = 0; s.fS[i] = 0; } s.gait = false; return; }
-    if (go1 && !s.gait) { s.gait = true; const r0 = (s.fx[0] - s.x) * s.dir, r1 = (s.fx[1] - s.x) * s.dir, i = r0 < r1 ? 0 : 1; s.phi = ds + .001 - i * .5; s.phi -= floor(s.phi); for (let j = 0; j < 2; j++) { s.fS[j] = j === i ? 0 : 1; s.f0[j] = (s.fx[j] - s.x) * s.dir; } }
-    if (!go1 && s.gait) { s.gait = false; for (let i = 0; i < 2; i++) if (!s.fS[i]) { s.fm[i] = 1; s.ft[i] = 0; s.f0[i] = s.fx[i]; s.fl[i] = s.fy[i]; s.fq[i] = s.fp[i]; } else s.fm[i] = 0; }
+    if (go1 && !s.gait) { s.gait = true; const r0 = (s.fx[0] - s.x) * s.dir, r1 = (s.fx[1] - s.x) * s.dir, i = s.fm[0] ? 0 : s.fm[1] ? 1 : r0 < r1 ? 0 : 1; s.phi = ds + .001 - i * .5; s.phi -= floor(s.phi); for (let j = 0; j < 2; j++) { s.fS[j] = j === i ? 0 : 1; if (j === i) lift(s, j); } }
+    // 멈출 때: 딛고 있던 발은 그 자리에 두고, 떠 있던 발만 몸이 멈출 자리로 내려놓는다. 목표는 한 번만 정하므로 몸을 따라 끌리지 않는다
+    if (!go1 && s.gait) { s.gait = false; for (let i = 0; i < 2; i++) if (!s.fS[i]) plant(s, i, rest(s, L, i)); else s.fm[i] = 0; }
     if (s.gait) for (let i = 0; i < 2; i++) {
-      let q = s.phi + i * .5; q -= floor(q); const land = ds * S * .5 + lerp(4, 10, rs), stc = q < ds;
-      if (stc && !s.fS[i]) { s.fS[i] = 1; if (rs > .15 && s.cls === 'kn') dust(s, s.fx[i], .55 + rs * .6, 2); } else if (!stc && s.fS[i]) { s.fS[i] = 0; s.f0[i] = (s.fx[i] - s.x) * s.dir; }
-      if (stc) { const u = q / ds; s.fy[i] += (0 - s.fy[i]) * min(1, dt / 12); const pt = u < .16 ? -lerp(14, 8, rs) * (1 - u / .16) : u > .52 ? lerp(34, 52, rs) * ss((u - .52) / .48) : 0; s.fp[i] += (pt - s.fp[i]) * min(1, dt / 16); }
-      else { const u = clamp((q - ds) / (1 - ds), 0, 1), e = ss(u); s.fx[i] = s.x + s.dir * lerp(s.f0[i], land, e); s.fy[i] = -lerp(p.lift[0], p.lift[1], rs) * sin(PI * Math.pow(u, .72)) * (u > .86 ? (1 - u) / .14 * .6 + .4 : 1) * (u > .98 ? .5 : 1); s.fp[i] = lerp(lerp(34, 52, rs), -lerp(14, 8, rs), ss(u * 1.05)) + sin(PI * u) * 16 * rs; }
+      let q = s.phi + i * .5; q -= floor(q); const land = lerp(p.land[0], p.land[1], rs) + L[0] * .5, toe = lerp(p.toe[0], p.toe[1], rs), heel = lerp(p.heel[0], p.heel[1], rs), stc = q < ds;
+      if (stc && !s.fS[i]) { s.fS[i] = 1; s.fm[i] = 0; if (rs > .15 && s.cls === 'kn') dust(s, s.fx[i], .55 + rs * .6, 2); } else if (!stc && s.fS[i]) { s.fS[i] = 0; lift(s, i); }
+      if (stc) { const u = q / ds, pt = u < .2 ? -heel * (1 - u / .2) : u > .5 ? toe * ss((u - .5) / .5) : 0; s.fy[i] += (0 - s.fy[i]) * min(1, dt / 10); s.fp[i] += (pt - s.fp[i]) * min(1, dt / 14); }
+      else {   // 스윙: 뒤로 차올린 발이 무릎 밑으로 접혀 지나가고, 앞에서 조금 되당기며 내려온다. 떼는 순간의 자리·높이·각도에서 이어진다
+        const u = clamp((q - ds) / (1 - ds), 0, 1), u2 = u * u, u3 = u2 * u, m = -(1 - ds) * S * lerp(p.kick[0], p.kick[1], rs), c = 1 - ss(u * 2.4); s.fx[i] = s.x + s.dir * ((2 * u3 - 3 * u2 + 1) * s.f0[i] + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * land + (u3 - u2) * m * .8);
+        s.fy[i] = -lerp(p.lift[0], p.lift[1], rs) * sin(PI * Math.pow(u, .74)) * (1 - .16 * ss((u - .5) / .4)) + s.fl[i] * c; const pt = lerp(toe, -heel, ss((u - .08) / .84)) + sin(PI * u) * 7 * rs; s.fp[i] = pt + (s.fq[i] - toe) * c;
+      }
     } else for (let i = 0; i < 2; i++) {   // 대기: 자리가 어긋난 발만 한 발씩 딛는다
-      const c = 14 + i * 3, want = s.x + L[c] * s.dir + (brk ? s.vx * .045 : 0), o = 1 - i;
-      if (s.fm[i]) { s.ft[i] += dt / (brk ? 90 : 150); const u = min(1, s.ft[i]), e = ss(u); s.fx[i] = lerp(s.f0[i], want, e); s.fy[i] = s.fl[i] * (1 - ss(u * 1.15)) - 8 * sin(PI * u) * min(1, abs(want - s.f0[i]) / 20); s.fp[i] = lerp(s.fq[i], 0, e) + 14 * sin(PI * u) * (1 - u); if (u >= 1) { s.fm[i] = 0; s.fy[i] = 0; s.fp[i] = 0; } }
-      else { s.fy[i] += (0 - s.fy[i]) * min(1, dt / 20); s.fp[i] += (0 - s.fp[i]) * min(1, dt / 45); if (!fw && abs(want - s.fx[i]) > 7 && !s.fm[o]) { s.fm[i] = 1; s.ft[i] = 0; s.f0[i] = s.fx[i]; s.fl[i] = s.fy[i]; s.fq[i] = s.fp[i]; } }
+      const want = rest(s, L, i), o = 1 - i;
+      if (s.fm[i]) { s.ft[i] += dt / (brk ? 105 : 140); const u = min(1, s.ft[i]), e = ss(u), far = min(1, abs(s.fg[i] - s.f0[i]) / 24); s.fx[i] = lerp(s.f0[i], s.fg[i], e); s.fy[i] = s.fl[i] * (1 - ss(u * 1.1)) - 8 * sin(PI * u) * far; s.fp[i] = lerp(s.fq[i], 0, ss(u * 1.2)) + 12 * sin(PI * u) * (1 - u) * far; if (u >= 1) { s.fm[i] = 0; s.fy[i] = 0; s.fp[i] = 0; } }
+      else { s.fy[i] += (0 - s.fy[i]) * min(1, dt / 20); s.fp[i] += (0 - s.fp[i]) * min(1, dt / 45); if (!fw && abs(want - s.fx[i]) > (v > 22 ? 24 : 7) && !s.fm[o]) plant(s, i, want); }
     }
   }
+  const lift = (s, i) => { s.f0[i] = (s.fx[i] - s.x) * s.dir; s.fl[i] = s.fy[i]; s.fq[i] = s.fp[i]; };   // 발을 뗀다: 떼는 순간을 기억
+  const plant = (s, i, x) => { s.fm[i] = 1; s.ft[i] = 0; s.fg[i] = x; s.f0[i] = s.fx[i]; s.fl[i] = s.fy[i]; s.fq[i] = s.fp[i]; };   // 발을 놓는다: 놓을 자리를 못 박는다
+  const rest = (s, L, i) => s.x + s.vx * abs(s.vx) / 9000 + L[14 + i * 3] * s.dir;   // 지금 속도로 미끄러져 멈출 자리 + 대기 발 위치
 
   /* ───────── 9. 뼈대 풀기 ───────── 결과는 S 배열 하나. 그리기·리본·잔상이 모두 이 값을 쓴다 */
   function put(S, b, x, y, a) { S[b * 3] = x; S[b * 3 + 1] = y; S[b * 3 + 2] = a; }
@@ -762,25 +793,25 @@ const ShadowRig = (() => {
     const base = Math.atan2(dx, dy), kn = Math.acos(clamp((L1 * L1 + m * m - L2 * L2) / (2 * L1 * m), -1, 1)), t = base + kn, kx = hx + L1 * sin(t), ky = hy + L1 * cos(t), an = Math.atan2(hx + dx - kx, hy + dy - ky); put(S, bT, hx, hy, -t); put(S, bS, kx, ky, -an); put(S, bF, hx + dx, hy + dy, a);
   }
   function solve(s) {
-    const c = s.cur, S = s.S, d1 = s.dir; let px = c[0], py = -LEN.hipY + c[1]; const hv = s.hv;
+    const c = s.cur, S = s.S, d1 = s.dir, tw = s.act && !s.rel ? 0 : s.tw, hN = LEN.hipN + tw * .7, hF = LEN.hipF - tw * .7; let px = c[0], py = -LEN.hipY + c[1]; let nd = 0; const hv = s.hv;
     // 두 발(월드) → 몸 기준 좌표
     let fc = s.face; if (abs(fc) < .55) fc = fc < 0 ? -.55 : .55; const ax = fc === d1 ? (s.pfx0 - s.x) * d1 : clamp((s.pfx0 - s.x) / fc, -78, 78), bx = fc === d1 ? (s.pfx1 - s.x) * d1 : clamp((s.pfx1 - s.x) / fc, -78, 78), ay = s.pfy0, by = s.pfy1;
-    for (let i = 0; i < 2; i++) { const fx = (i ? bx : ax) - LEN.ball - (px + (i ? LEN.hipF : LEN.hipN)), fy = (i ? by : ay) - LEN.ankle - (i ? s.pfp1 : s.pfp0) * .18, r = LMAX * LMAX - fx * fx, y = fy - (r > 0 ? sqrt(r) : 0); if (y > py) py = y; }
+    for (let i = 0; i < 2; i++) { const fp = i ? s.pfp1 : s.pfp0, a = fp * D, hx = px + (i ? hF : hN), x0 = i ? bx : ax, y0 = i ? by : ay, fx = lerp(x0 - LEN.ball * cos(a) + LEN.ankle * sin(a) - hx, x0 - LEN.ball - hx, s.cw), fy = lerp(y0 - (fp < 0 ? sin(-a) * 23.4 : 0) - LEN.ball * sin(a) - LEN.ankle * cos(a), y0 - LEN.ankle - fp * .18, s.cw), r = LMAX * LMAX - fx * fx, y = fy - (r > 0 ? sqrt(r) : 0); if (y - py > nd) nd = y - py; } s.pu = s.cw > 0 ? nd : s.pu + clamp(nd - s.pu, -.26 * s.sd, .26 * s.sd); py += s.pu;
     const aP = c[4] * D, aT = aP + c[5] * D, aC = aT + c[6] * D, aH = aC + c[7] * D; put(S, 0, px, py, aP); put(S, 1, px, py, aT); const wx = px + LEN.waist * sin(aT), wy = py - LEN.waist * cos(aT); put(S, 2, wx, wy, aC); const nx = wx + LEN.chest * sin(aC), ny = wy - LEN.chest * cos(aC), aN = lerp(aC, aH, .5); put(S, 3, nx, ny, aN); put(S, 4, nx + LEN.neck * sin(aN) + 2 * cos(aN), ny - LEN.neck * cos(aN) + 2 * sin(aN), aH);
-    const sc = sin(aC), cc = cos(aC), sx = wx + LEN.shN * cc + LEN.shY * sc, sy = wy + LEN.shN * sc - LEN.shY * cc, tx = wx + LEN.shF * cc + LEN.shY * sc, ty = wy + LEN.shF * sc - LEN.shY * cc;
+    const sc = sin(aC), cc = cos(aC), qN = LEN.shN - tw, qF = LEN.shF + tw, sx = wx + qN * cc + LEN.shY * sc, sy = wy + qN * sc - LEN.shY * cc, tx = wx + qF * cc + LEN.shY * sc, ty = wy + qF * sc - LEN.shY * cc;
     // 무기 팔 (순방향)
     let t1 = aC - c[8] * D, t2 = t1 - c[9] * D, t3 = t2 - c[10] * D; const ex = sx - A1 * sin(t1), ey = sy + A1 * cos(t1), hx = ex - A2 * sin(t2), hy = ey + A2 * cos(t2);
     // 무기가 땅을 뚫지 않게: 조금 돌려 들고, 모자라면 화면 안쪽으로 기울어진 것처럼 길이를 줄인다. 앞뒤로 튀지 않고 이어진다
     let kL = 1; if (!s.digging && !c[3]) { const E = s.p.low, fl = -c[2] - hv - 1 - hy; let w = -t3 % TAU; if (w > PI) w -= TAU; if (w < -PI) w += TAU; if (abs(w) < 1.75) { let need = 0; for (let i = 0; i < E.length; i++) need = max(need, E[i][1] * cos(w) - E[i][0] * sin(w) - fl); if (need > 0) { const nw = w + Math.sign(w) * ss(min(1, abs(w) / .6)) * min(.26, need / 130); t3 -= nw - w; const cw = cos(nw), sw = sin(nw); for (let i = 0; i < E.length; i++) if (cw > .05) kL = min(kL, (fl + E[i][0] * sw) / (E[i][1] * cw)); kL = clamp(kL, .36, 1); } } }
     put(S, 5, sx, sy, t1); put(S, 6, ex, ey, t2); put(S, 7, hx, hy, t2); put(S, 8, hx, hy, t3);
     // 반대 팔: 흔들림과 '양손 잡기' 위치를 섞은 뒤 두 마디 IK
-    let u1 = aC - c[11] * D, u2 = u1 - c[12] * D, fx = tx - A1 * sin(u1), fy = ty + A1 * cos(u1), gx = fx - A2 * sin(u2), gy = fy + A2 * cos(u2); const tw = clamp(c[13], 0, 1) * (1 - s.wOff);
-    if (tw > .001) { const q = s.p.grip2, kx = hx - q * sin(t3), ky = hy + q * cos(t3); gx = lerp(gx, kx, tw); gy = lerp(gy, ky, tw); let dx = gx - tx, dy = gy - ty; const d = sqrt(dx * dx + dy * dy) || 1, m = min(d, (A1 + A2) * .995), z = m / d, b = Math.atan2(dx, dy), ke = Math.acos(clamp((A1 * A1 + m * m - A2 * A2) / (2 * A1 * m), -1, 1)), t = b - ke; gx = tx + dx * z; gy = ty + dy * z; fx = tx + A1 * sin(t); fy = ty + A1 * cos(t); u1 = -t; u2 = -Math.atan2(gx - fx, gy - fy); }
+    let u1 = aC - c[11] * D, u2 = u1 - c[12] * D, fx = tx - A1 * sin(u1), fy = ty + A1 * cos(u1), gx = fx - A2 * sin(u2), gy = fy + A2 * cos(u2); const two = clamp(c[13], 0, 1) * (1 - s.wOff);
+    if (two > .001) { const q = s.p.grip2, kx = hx - q * sin(t3), ky = hy + q * cos(t3); gx = lerp(gx, kx, two); gy = lerp(gy, ky, two); let dx = gx - tx, dy = gy - ty; const d = sqrt(dx * dx + dy * dy) || 1, m = min(d, (A1 + A2) * .995), z = m / d, b = Math.atan2(dx, dy), ke = Math.acos(clamp((A1 * A1 + m * m - A2 * A2) / (2 * A1 * m), -1, 1)), t = b - ke; gx = tx + dx * z; gy = ty + dy * z; fx = tx + A1 * sin(t); fy = ty + A1 * cos(t); u1 = -t; u2 = -Math.atan2(gx - fx, gy - fy); }
     put(S, 9, tx, ty, u1); put(S, 10, fx, fy, u2); put(S, 11, gx, gy, u2);
-    leg(S, 12, 13, 14, px + LEN.hipN, py, ax, ay, s.pfp0); leg(S, 15, 16, 17, px + LEN.hipF, py, bx, by, s.pfp1);
+    leg(S, 12, 13, 14, px + hN, py, ax, ay, s.pfp0); leg(S, 15, 16, 17, px + hF, py, bx, by, s.pfp1);
     if (c[3]) { const a = c[3] * D, ca = cos(a), sa = sin(a), cy0 = py - 18; for (let b = 0; b < NB; b++) { const X = S[b * 3] - px, Y = S[b * 3 + 1] - cy0; S[b * 3] = px + X * ca - Y * sa; S[b * 3 + 1] = cy0 + X * sa + Y * ca; S[b * 3 + 2] += a; } }
     const tc = cos(c[21] * D), tn = abs(tc) < .4 ? (tc < 0 ? -.4 : .4) : tc; 
-    S[S0] = s.x + s.trx + s.jx; S[S0 + 1] = s.y + c[2] + hv + s.jy; S[S0 + 2] = fc * tn; S[S0 + 3] = clamp(c[20], 0, 1); S[S0 + 4] = s.skx; S[S0 + 5] = s.clock; S[S0 + 6] = c[3] * D; S[S0 + 7] = s.gy - (s.y + c[2] + hv); S[S0 + 8] = kL; S[S0 + 9] = s.noWe ? 1 : 0;
+    S[S0] = s.x + s.trx + s.jx; S[S0 + 1] = s.y + c[2] + hv + s.jy; S[S0 + 2] = fc * tn; S[S0 + 3] = clamp(c[20], 0, 1); S[S0 + 4] = s.skx; S[S0 + 5] = s.clock; S[S0 + 6] = c[3] * D; S[S0 + 7] = s.gy - (s.y + c[2] + hv); S[S0 + 8] = kL; S[S0 + 9] = s.noWe ? 1 : 0; S[S0 + 10] = s.rob;
   }
   /* 몸 기준 점 → 월드 */
   const wX = (S, b, x, y) => { if (b === 8) y *= S[S0 + 8]; const a = S[b * 3 + 2]; return S[S0] + S[S0 + 2] * (S[b * 3] + x * cos(a) - y * sin(a)); }, wY = (S, b, x, y) => { if (b === 8) y *= S[S0 + 8]; const a = S[b * 3 + 2]; return S[S0 + 1] + S[b * 3 + 1] + x * sin(a) + y * cos(a); };
@@ -801,7 +832,7 @@ const ShadowRig = (() => {
       } }
     X[0] = a0; Y[0] = b0; X[CN] = a1; Y[CN] = b1; for (let k = 0; k < CN * 2; k++) { S[SC + k * 2] = X[k]; S[SC + k * 2 + 1] = Y[k]; }
   }
-  function shift(s, d) { for (let k = 0; k < CN * 2; k++) { s.cx[k] += d; s.ox[k] += d; } for (let i = 0; i < 2; i++) { s.fx[i] += d; if (s.fm[i]) s.f0[i] += d; } s.rn = 0; }
+  function shift(s, d) { for (let k = 0; k < CN * 2; k++) { s.cx[k] += d; s.ox[k] += d; } for (let i = 0; i < 2; i++) { s.fx[i] += d; if (s.fm[i]) { s.f0[i] += d; s.fg[i] += d; } } s.rn = 0; }
 
   /* ───────── 11. 매 프레임 ───────── */
   function autoAct(s, a, slot, combo) {
@@ -834,7 +865,7 @@ const ShadowRig = (() => {
     if (big && !act) { if (mx * vd < .5 * vd * vd) s.fb = min(140, s.fb + dt); else if (abs(mx - vd) < .15 * abs(vd) + .3) s.fb = max(0, s.fb - dt * .25); } if (s.fb >= 40) s.fbOn = true; else if (s.fb <= 0) s.fbOn = false;
     s.fw = clamp(s.fw + (s.fbOn ? dt / 60 : -dt / 200), 0, 1); return s.fw > 0 && !act ? s.fw * (vd - mx) : 0;
   }
-  function feet(s, d) { for (let i = 0; i < 2; i++) { s.fx[i] += d; if (s.fm[i]) s.f0[i] += d; } s.pvx += d; }
+  function feet(s, d) { for (let i = 0; i < 2; i++) { s.fx[i] += d; if (s.fm[i]) { s.f0[i] += d; s.fg[i] += d; } } s.pvx += d; }
   function slide(s, d) { for (let k = 0; k < CN * 2; k++) { s.cx[k] += d; s.ox[k] += d; } for (let i = 0; i < 128; i++) { s.rx[i] += d; s.qx[i] += d; } for (let i = 0; i < 30; i += 6) s.em[i] += d; for (let i = 0; i < PN * 8; i += 8) s.mp[i] += d; for (let i = 0; i < 8; i++) if (s.gh[i].on) { const S = s.gh[i].S; S[S0] += d; for (let k = 0; k < CN * 4; k += 2) S[SC + k] += d; } }
 
   /* ───────── 11-2. 이동 효과 ───────── 먼지·불티·영혼·연기 고리·속도선. 26칸을 돌려 쓴다. 무작위 대신 순번으로 흩어 놓아 결과가 늘 같다 */
@@ -861,7 +892,7 @@ const ShadowRig = (() => {
   /* 내려찍기: 떠 있으면 hang 자세를 쥐고, 땅에 닿으면 land로 건너뛴다. 0.8초 넘게 착지 신호가 없으면 그냥 이어서 재생한다 */
   function fall(s, d, T, dt) {
     if (s.air) { if (T <= d.hang || s.hang > 800) return T; s.hang += dt; s.T = s.hA + d.hang - d.ref; return d.hang; }
-    s.T = s.hA + d.land - d.ref; while (s.hi < d.hits.length && d.hits[s.hi] < d.land) s.hi++; ev(d, d.land, s.src, 0, N); inherit(s, 34); return d.land;
+    s.T = s.hA + d.land - d.ref; while (s.hi < d.hits.length && d.hits[s.hi] < d.land) s.hi++; s.chain = false; ev(d, d.land, s.src, 0, N); inherit(s, 34); return d.land;
   }
   function step(s, dt, gx, gy, dx) {
     const p = s.p, o = s.out, N1 = N; s.x = gx; s.y = gy; s.clock += dt; s.since += dt; s.rt += dt;
@@ -869,19 +900,19 @@ const ShadowRig = (() => {
     s.face += clamp(s.dir - s.face, -dt / 55, dt / 55); if (s.noWe || s.wOff) s.wOff = clamp(s.wOff + (s.noWe ? dt / 90 : -dt / 70), 0, 1);
     let d = s.act, T = 0; s.trx = s.jx = s.jy = 0; s.digging = false;
     if (d) { s.T += ad * s.rate; T = tt(s); if (d.hang && T < d.land) T = fall(s, d, T, ad); if (d.kind === 'attack') { s.since = 0; if (s.buf && s.T >= d.motion) { go(s, nextCombo(s), NO); o.next = s.combo; d = s.act; T = 0; } }
-      if (!s.rel && T >= d.rel) { s.rel = true; for (let i = 0; i < 2; i++) { s.fm[i] = 0; s.fS[i] = 1; } s.cw = 0; s.gait = false; }
+      if (!s.rel && T >= d.rel) { s.rel = true; release(s); }
       if (T >= d.total || (s.T >= d.motion && s.vx * s.vx > 400 && d.kind !== 'hurt')) { if (T >= d.total) { settle(s); s.act = null; s.rel = false; s.src.set(s.loco); s.rt = 1e9; } else cancel(s); d = null; } }
     locomotion(s, dt, dx);
     const src = s.src, L = s.loco; let legs = 0;
     if (d) {
       while (s.hi < d.hits.length && T >= d.hits[s.hi]) { s.hi++; o.hit = s.hi; o.stop = d.stop; if (d.ground) punch(s, d); }
-      ev(d, T, src, 0, N1); if (!s.rel && !d.hard1) ev(d, min(T + 12, d.rel), src, 4, 8); if (T < d.turnFrom) src[21] = 0;
+      evs(s, d, T, src, 0, N1); if (!s.rel && !d.hard1) evs(s, d, min(T + 12, d.rel), src, 4, 8); if (T < d.turnFrom) src[21] = 0;
       if (s.rel) { const w = ss((T - d.rel) / max(1, d.total - d.rel)); for (let c = 0; c < N1; c++) { let a = src[c], b = L[c]; if (ANG[c]) { b = a + ((b - a + 180) % 360 + 360) % 360 - 180; } src[c] = a + (b - a) * w; } }
       else legs = d.root || abs(s.vx) < 20 || s.air ? 1 : 0;
       if (d.tv && s.trav) s.trx = s.trav * (evT(d.tv, T) - (s.arrived ? 1 : 0)) * s.dir; if (d.jit && T > d.jit[0] && T < d.jit[1]) { const f = min(1, (T - d.jit[0]) / 80, (d.jit[1] - T) / 80) * d.jit[2]; s.jx = f * sin(s.clock * .19) * cos(s.clock * .053); s.jy = f * sin(s.clock * .23 + 1); } s.digging = !!d.dig && T > d.dig[0] && T < d.dig[1];
     } else for (let c = 0; c < N1; c++) src[c] = L[c];
     // 움직이면서 공격하면 상체는 공격, 하체는 달리기를 쓴다
-    const cw0 = s.cw; s.cw = clamp(s.cw + (legs ? dt / 75 : -dt / 90), 0, 1); const cw = ss(s.cw); if (d && !s.rel && cw < 1 && !legs) { src[0] = lerp(L[0], src[0], cw); src[1] = lerp(L[1], src[1], cw); }
+    const cw0 = s.cw; s.cw = clamp(s.cw + (legs ? dt / 95 : -dt / 110), 0, 1); const cw = ss(s.cw); if (d && !s.rel && cw < 1 && !legs) { src[0] = lerp(L[0], src[0], cw); src[1] = lerp(L[1], src[1], cw); }
     const w = s.rw, k = s.rt, on = k * w < 9, e = on ? Math.exp(-w * k) : 0, iv = dt > 0 ? 1 / dt : 0, cur = s.cur; for (let c = 0; c < N1; c++) { const v = src[c] + (on ? (s.r[c] + (s.rv[c] + w * s.r[c]) * k) * e : 0); if (dt > 0) { let dv = v - cur[c]; if (ANG[c]) dv = ((dv + 180) % 360 + 360) % 360 - 180; s.vel[c] = dv * iv; } cur[c] = v; }
     if (d && d.fade) { if (s.thud < 1 && T >= d.thud) { s.thud = 1; dust(s, s.x + 26 * s.dir, 1.5, 6); } if (!s.noFade) cur[20] *= 1 - ss((T - d.fade[1]) / d.fade[2]); s.out.done = T >= (s.noFade ? d.t[d.n - 1] : d.total0); }
     // 발 합치기
@@ -890,7 +921,7 @@ const ShadowRig = (() => {
     s.hk = clamp(s.hk + (s.dead ? -dt / 420 : dt / 300), 0, 1); s.hv = p.hover ? (p.hover[0] + p.hover[1] * sin(s.clock / p.hover[2] * TAU)) * ss(s.hk) : 0;
     // 옷자락이 늦게 따라오는 양
     const bv = dt > 0 ? (s.x + s.trx + cur[0] * s.dir - s.pvx) * iv * s.dir : 0; s.pvx = s.x + s.trx + cur[0] * s.dir; const tg = clamp(-bv * 62, -34, 34); s.skv += (.00042 * (tg - s.skx) - .017 * s.skv) * dt; s.skx += s.skv * dt;
-    solve(s);
+    s.sd = dt; solve(s);
     // 날끝 기록 (4ms 간격): 속도는 몸 기준으로 잰다
     const S = s.S, tp = p.tip, a = S[26], ty = tp[1] * S[S0 + 8], lx = (S[24] + tp[0] * cos(a) - ty * sin(a)) * cos(cur[21] * D), ly = S[25] + tp[0] * sin(a) + ty * cos(a) + cur[2], v = dt > 0 ? sqrt((lx - s.ltx) ** 2 + (ly - s.lty) ** 2) * iv : 0; s.ltx = lx; s.lty = ly; s.tv = v;
     let win = false; if (d && d.kind !== 'hurt' && !d.norib) for (let i = 0; i < d.hits.length; i++) if (T > d.hits[i] - 62 && T < d.hits[i] + 95) win = true; if (d && d.free && T > 90 && T < 400) win = true;
@@ -931,9 +962,9 @@ const ShadowRig = (() => {
   }
   /* v10 군주·사신 로브: 허리(v 0) → 밑단(v 1), 앞(u 0) → 뒤(u 1). 주름과 덧단이 같은 좌표를 쓰므로 몸이 움직여도 어긋나지 않는다 */
   const RB = { dl: { len: 113, sp: 37, n: 13, z: 13, k: .9, t: .55, tn: 11, tz: 9 }, mr: { len: 65, sp: 26, n: 11, z: 15, k: .8, t: .56, tn: 9, tz: 9 } }; for (const c in RB) for (const k of ['len', 'sp', 'z', 'tz']) RB[c][k] *= Z;
-  let rF = 0, rB = 0, rL = 0, rN = 0, rK = 0, rG = 0, rQ = RB.dl;
-  function robeSet(s, S) { const q = rQ = RB[s.cls], f = S[S0 + 2], px = S[0], py = S[1], sp = S[S0 + 6], cr = cos(-sp), sr = sin(-sp), a1 = (S[39] - px) * cr - (S[40] - py) * sr, a2 = (S[48] - px) * cr - (S[49] - py) * sr, kx = min(1, q.len / 55); rF = max(q.sp * .78, max(a1, a2) * kx + 11); rB = min(-q.sp, min(a1, a2) * kx - 11); rL = S[S0 + 4] * q.k; rN = S[2] - sp; rK = S[S0 + 5] * .001; rG = S[S0 + 7] - py + 2; pX = S[S0] + OX + f * px; pY = S[S0 + 1] + OY + py; pF = f; pC = cos(sp); pS = sin(sp); }
-  function rp(g, u, v, dz, m) { const q = rQ, x0 = lerp(16.5, -17.5, u), x1 = lerp(lerp(15, rF + rL * .4, .5) + 2.5, lerp(-15, rB + rL * .6, .5) - 3.5, u), x2 = lerp(rF, rB, u) + rL * (.55 + .45 * u) - rN * 14 + sin(rK * 2.1 + u * 9) * 2, y2 = q.len * (1 - abs(rL) * .0035 * (1 - u * .4)) + sin(rK * 2.6 + u * 12) * 2.2; let x, y; if (v < .42) { const t = v / .42; x = lerp(x0, x1, t); y = lerp(-9.5, q.len * .42, t); } else { const t = (v - .42) / .58; x = lerp(x1, x2, t); y = lerp(q.len * .42, y2, t); } pt(g, x, min(y + dz, rG), m); }
+  let rF = 0, rB = 0, rL = 0, rN = 0, rK = 0, rG = 0, rW = 0, rQ = RB.dl;
+  function robeSet(s, S) { const q = rQ = RB[s.cls], f = S[S0 + 2], px = S[0], py = S[1], sp = S[S0 + 6], cr = cos(-sp), sr = sin(-sp), a1 = (S[39] - px) * cr - (S[40] - py) * sr, a2 = (S[48] - px) * cr - (S[49] - py) * sr, kx = min(1, q.len / 55); rF = max(q.sp * .78, max(a1, a2) * kx + 11); rB = min(-q.sp, min(a1, a2) * kx - 11); rL = S[S0 + 4] * q.k; rN = S[2] - sp; rK = S[S0 + 5] * .001; rW = S[S0 + 10]; rG = S[S0 + 7] - py + 2; pX = S[S0] + OX + f * px; pY = S[S0 + 1] + OY + py; pF = f; pC = cos(sp); pS = sin(sp); }
+  function rp(g, u, v, dz, m) { const q = rQ, x0 = lerp(16.5, -17.5, u), x1 = lerp(lerp(15, rF + rL * .4, .5) + 2.5, lerp(-15, rB + rL * .6, .5) - 3.5, u), x2 = lerp(rF, rB, u) + rL * (.55 + .45 * u) - rN * 14 + sin(rK * 2.1 + u * 9) * 2 + (rW ? rW * (.35 + .65 * u) * sin(rK * 7.4 - u * 5.2) : 0), y2 = q.len * (1 - abs(rL) * .0035 * (1 - u * .4)) + sin(rK * 2.6 + u * 12) * 2.2 + (rW ? rW * .55 * cos(rK * 7.4 - u * 6.4) : 0); let x, y; if (v < .42) { const t = v / .42; x = lerp(x0, x1, t); y = lerp(-9.5, q.len * .42, t); } else { const t = (v - .42) / .58; x = lerp(x1, x2, t); y = lerp(q.len * .42, y2, t); } pt(g, x, min(y + dz, rG), m); }
   const tat = (i, z) => i % 2 ? -z * (.45 + ((i * 29) % 7) / 6) : z * (.2 + ((i * 41) % 9) / 6.5);
   function tierPath(g, v, n, z) { rp(g, 1, 0, 0, 1); rp(g, 0, 0, 0); rp(g, 0, min(.42, v * .7), 0); for (let i = 0; i <= n; i++) rp(g, i / n, v, tat(i, z)); rp(g, 1, min(.42, v * .7), 0); g.closePath(); }
   function robe(g, s, S) { robeSet(s, S); tierPath(g, 1, rQ.n, rQ.z); }
@@ -9649,7 +9680,7 @@ function update(dt){
     if(P.onGround && Math.abs(P.vx) > 30) P.runPh += dt * (6 + Math.abs(P.vx)*0.03);
   }
   /* 고속 이동 잔상 (대시·돌진·전속력 질주) */
-  if((P.dashT > 0 || Math.abs(P.vx) > 352) && !P.dead){
+  if((P.dashT > 0 || Math.abs(P.vx) > 520) && !P.dead){   /* 17차: 대시·돌진에만 */
     P.dashGhostT -= dt;
     if(P.dashGhostT <= 0){
       P.dashGhostT = P.dashT > 0 ? 0.03 : 0.075;
@@ -11263,6 +11294,127 @@ function motionState(){ return bodyMotion[job]; }
 var v9 = { job:"knight", slot:"a1", T:0, on:false, x:0, y:0, dir:1, tx:0,
            pass:1, shift:0, rate:1, alpha:1 };
 var v9View = { x:0, y:0, w:1280, h:720 };
+/* 17차: VFX 추종·잔향·페이드·연계 빛 (v17_main_snippets [A]) */
+/* 슬롯별 추종표 [세기, 시작 ms, 끝 ms, 남김]
+ *   세기  시전자가 움직인 거리를 얼마나 따라가나 (0 = 설치형·목표형, 제자리)
+ *   시작  이 시각의 시전자 위치를 기준점으로 삼는다. 끝 이후에는 더 따라가지 않는다
+ *   남김  1이면 이동으로 끊어도 끝까지 그린다 (이미 땅에 박힌 그림) */
+var V9_FOLLOW = {
+  knight: { a1:[1,0,330,0], a2:[1,0,330,0], a3:[1,0,420,0],
+    1:[1,0,240,1],        /* 강타: 도약 중에는 몸을, 착탄(240) 뒤에는 땅을 */
+    2:[0.6,240,520,0],    /* 십자: 원점이 전진 끝(+220)이라 도착한 뒤부터 */
+    3:[1,0,320,0], 4:[0.6,0,950,0], 5:[0,0,0,1], 6:[0,0,0,1], 7:[1,0,1330,1] },
+  mage: { a1:[0,0,0,0], a2:[0,0,0,0], a3:[0,0,0,1],
+    1:[0,0,0,1], 2:[0.8,0,360,0], 3:[1,0,255,1],   /* 뼈창: 놓기(260) 전까지만 */
+    4:[0.6,0,980,0], 5:[0,0,0,1], 6:[0,0,0,1], 7:[0,0,0,1] },
+  reaper: { a1:[1,0,280,0], a2:[1,0,290,0], a3:[1,0,460,0],
+    1:[1,0,340,0],        /* 추격: 순간이동에는 바로 붙는다 (V9_SNAP) */
+    2:[1,0,640,0], 3:[1,0,330,0], 4:[0.8,0,980,0], 5:[1,0,335,0], 6:[0.7,0,700,0], 7:[0,0,0,1] }
+};
+/* 연계 빛 색: 슬롯의 주인공 색 */
+var V9_TINT = {
+  knight: ["#7FB2FF","#FF3B4E","#9B5CFF","#FFC65C","#FFC65C","#7FB2FF","#BFD8FF"],
+  mage:   ["#6BFFD4","#8E6CFF","#DCE6FF","#6BFFD4","#8E6CFF","#7A45FF","#6BFFD4"],
+  reaper: ["#8FD6FF","#66E6FF","#DCE6FF","#8FD6FF","#FF2D46","#7C5CFF","#FF2D46"]
+};
+var V9_TAU = 55, V9_SNAP = 160, V9_MAX = 120;   /* 뒤처짐 시정수 ms · 이보다 멀리 뛰면 바로 붙음 · 따라가는 최대 거리 (design px) */
+var V9_CROSS = 220, V9_FADE = 170;              /* 스킬이 이어질 때 / 이동으로 끊을 때 잔향 길이 ms */
+var V9_LINK = 0.45, V9_LINK_MS = 280;           /* 이 시간(초) 안에 이어 쓰면 연계 빛 · 그 길이 ms */
+function v9Slot(){ return { on:false, job:"", slot:0, T:0, x:0, y:0, dir:1, tx:null, shift:0, rate:1, alpha:1, pass:1, age:0, dur:1, a0:1, vx:0 }; }
+var v9Echo = [v9Slot(), v9Slot()], v9EchoI = 0;
+var v9Link = { on:false, t:0, x:0, y:0, dir:1, c0:"", c1:"" }, v9Last = { col:"", at:-9, x:0 };
+var v9Glow = {};
+function v9GlowOf(col){                          /* 색마다 처음 한 번만 굽는 부드러운 빛 */
+  var c = v9Glow[col]; if(c) return c;
+  c = document.createElement("canvas"); c.width = c.height = 64;
+  var g = c.getContext("2d"), q = g.createRadialGradient(32,32,0,32,32,32);
+  q.addColorStop(0, col); q.addColorStop(0.35, col + "88"); q.addColorStop(1, col + "00");
+  g.fillStyle = q; g.fillRect(0,0,64,64);
+  return v9Glow[col] = c;
+}
+function v9Follow(){ var j = V9_FOLLOW[v9.job]; return (j && j[v9.slot]) || null; }
+/* 지금 그림을 잔향 칸으로 옮기고 v9를 비운다. 60ms도 못 산 그림은 남기지 않는다 */
+function v9Retire(ms){
+  if(!v9.on) return;
+  v9.on = false;
+  if(v9.T < 60 || v9.alpha < 0.03) return;
+  var f = v9Follow(), e = v9Echo[v9EchoI];
+  v9EchoI = 1 - v9EchoI;                         /* 두 칸을 번갈아 쓴다. 꽉 차면 오래된 것이 밀려난다 */
+  e.on = true; e.job = v9.job; e.slot = v9.slot; e.T = v9.T; e.x = v9.x; e.y = v9.y; e.dir = v9.dir;
+  e.tx = v9.tx; e.shift = v9.shift; e.rate = v9.rate; e.a0 = v9.alpha; e.alpha = v9.alpha;
+  e.age = 0; e.dur = f && f[3] ? Math.max(ms, 360) : ms;   /* 땅에 박힌 그림은 조금 더 오래 */
+  e.vx = v9.fv || 0;
+}
+/* 전체 등장·퇴장. 첫 그림이 나오는 시각부터 센다. 평타와 강타는 타격이 흐려지지 않게 짧고 진하게 시작한다 */
+function v9Alpha(){
+  var L = ShadowV9.MAP[v9.job === "knight" ? "kn" : v9.job === "mage" ? "dl" : "mr"];
+  L = L && L[v9.slot]; if(!L || !L.length) return 1;
+  var T = v9.T - (v9.shift || 0), t0 = v9.t0, atk = typeof v9.slot === "string";
+  var u = Math.max(0, Math.min(1, (T - t0) / (atk ? 28 : 60))), w = Math.max(0, Math.min(1, (L.end - T) / 110));
+  return ((atk ? 0.6 : 0.4) + (atk ? 0.4 : 0.6) * u*u*(3-2*u)) * w*w*(3-2*w);
+}
+/* 매 프레임: 시계 → 추종 → 등장·퇴장 → 잔향 → 연계 빛. ms는 히트스톱을 먹은 몸 시계 */
+function v9Step(ms){
+  var i, e, f, now = P.x * 4/3;
+  if(v9.on){
+    v9.T += ms * v9.rate;
+    if(v9.job === "reaper" && v9.slot === 7){    /* 16차: 월식은 막타 때 설 자리로 고정 */
+      var ecl = mrEclipseFx();
+      if(ecl){ v9.x = (ecl.tx - ecl.face*68) * 4/3; v9.dir = ecl.face; }
+      v9.fv = 0;
+    } else if((f = v9Follow()) && f[0] > 0){
+      if(v9.ref == null && v9.T >= f[1]) v9.ref = f[1] > 0 ? now : v9.px;
+      if(v9.ref != null){
+        if(v9.T < f[2]){
+          v9.goal = f[0] * (now - v9.ref);
+          if(!(v9.job === "reaper" && v9.slot === 1)) v9.goal = Math.max(-V9_MAX, Math.min(V9_MAX, v9.goal));
+          else v9.dir = P.face;                  /* 추격만 순간이동 뒤의 방향을 따른다 */
+        }
+        var d = v9.goal - v9.off, s = Math.abs(d) > V9_SNAP ? d : d * (1 - Math.exp(-ms / V9_TAU));
+        v9.off += s; v9.fv = ms > 0 && Math.abs(d) <= V9_SNAP ? s / ms : 0;
+        v9.x = v9.x0 + v9.off;
+      }
+    }
+    v9.alpha = v9Alpha();
+  }
+  for(i = 0; i < 2; i++){
+    e = v9Echo[i]; if(!e.on) continue;
+    e.age += ms; if(e.age >= e.dur){ e.on = false; continue; }
+    e.T += ms * e.rate; e.x += e.vx * ms; e.vx *= Math.exp(-ms / 90);   /* 가던 방향으로 조금 흐른다 */
+    var k = e.age / e.dur; e.alpha = e.a0 * (1 - k*k*(3-2*k));
+  }
+  if(v9Link.on){ v9Link.t += ms; if(v9Link.t >= V9_LINK_MS) v9Link.on = false; }
+  if(P.castT > 0 && P.castSkill >= 0){           /* 마지막으로 스킬을 쓰고 있던 때와 그 색 */
+    v9Last.at = time; v9Last.col = V9_TINT[job][P.castSkill]; v9Last.x = v9.on ? v9.x : now;
+  }
+}
+/* 연계 빛: 앞 스킬이 있던 자리에서 손으로 빨려드는 실 한 가닥 + 발밑에 겹치는 두 색 빛. ctx는 월드 design px */
+function drawV9Link(pass){
+  var L = v9Link; if(!L.on) return;
+  var u = L.t / V9_LINK_MS, a = Math.sin(Math.PI * Math.min(1, u*1.15 + 0.08)), px = P.x * 4/3, gy = GROUND * 4/3;
+  if(a <= 0.01) return;
+  var oc = ctx.globalCompositeOperation, A = ctx.globalAlpha; ctx.globalCompositeOperation = "lighter";
+  if(pass === 1){
+    var w = 150 + 90*u;                          /* 앞 색은 스러지고 새 색이 차오른다 */
+    ctx.globalAlpha = A * a * 0.62 * (1-u); ctx.drawImage(v9GlowOf(L.c0), px - w, gy - w*0.17, w*2, w*0.34);
+    ctx.globalAlpha = A * a * 0.70 * u;     ctx.drawImage(v9GlowOf(L.c1), px - w*0.8, gy - w*0.15, w*1.6, w*0.30);
+  } else if(bodyMotionOut){
+    var h = bodyMotionOut.hand, q = Math.max(0, Math.min(1, u*1.7)), e0 = q*q*(3-2*q), n = 12, i, t, x, y, r;
+    var mx = (L.x + h.x)/2 - L.dir*30, my = Math.min(L.y, h.y) - 70, w0 = 9 * a;
+    for(var k = 0; k < 2; k++){                  /* 넓은 앞 색 위에 가는 새 색 */
+      ctx.globalAlpha = A * a * (k ? 0.95 : 0.5); ctx.fillStyle = k ? L.c1 : L.c0; ctx.beginPath();
+      for(i = 0; i <= n*2; i++){
+        t = i <= n ? i/n : 2 - i/n; t = e0 + (1-e0)*t;      /* 꼬리가 손 쪽으로 따라 들어온다 */
+        r = 1-t; x = r*r*L.x + 2*r*t*mx + t*t*h.x; y = r*r*L.y + 2*r*t*my + t*t*h.y;
+        y += (i <= n ? -1 : 1) * w0 * (k ? 0.32 : 1) * Math.sin(Math.PI * Math.min(1, (t-e0)/(1.001-e0))) * (0.5 + 0.5*t);
+        if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    var z = 26 + 22*a; ctx.globalAlpha = A * a * 0.8; ctx.drawImage(v9GlowOf(L.c1), h.x - z, h.y - z, z*2, z*2);
+  }
+  ctx.globalCompositeOperation = oc; ctx.globalAlpha = A;
+}
 /* 11.5차 대시 어택 그림: dfx 하나만 들고, 2단이 시작돼도 T 760ms까지 끝까지 그린다.
    x=발동 자리(고정), x2=멈춘 자리(dev.x1), y=발동 때 발 높이, gy=땅 — 전부 월드 design px, tx 없음 */
 var dfx = { on:false, job:"", o:{x:0, x2:0, y:0, gy:0, dir:1, T:0, pass:0} };
@@ -11282,7 +11434,8 @@ function drawDashFx(pass){
   ctx.restore();
 }
 function v9Start(slot){
-  v9.job = job; v9.slot = slot; v9.T = 0; v9.on = true; v9.alpha = 1;
+  v9Retire(V9_CROSS);                            /* 17차: 앞 그림은 잔향으로 넘긴다 */
+  v9.job = job; v9.slot = slot; v9.T = 0; v9.on = true;
   v9.dir = P.face; v9.y = GROUND * 4/3; v9.shift = 0;
   /* 11차 §3-4: o.tx에 잡은 목표 x를 design px로 꼭 넘긴다 (없으면 null).
      이 게임은 v9 좌표가 월드 design px라 tx = target.x*4/3 (그릴 때 cam을 뺀다).
@@ -11305,18 +11458,32 @@ function v9Start(slot){
   if(job === "knight" && slot === 2) ox = P.x + P.face * 220; /* 12차 §2: 2획 판정 기준(전진 끝 220)에 그림 원점 맞춤 */
   /* 기사5·6은 ox 보정 제거: 5는 tx에, 6은 MAP dx72가 검 무덤 중심(+54)에 맞는다 */
   if(job === "knight" && slot === 6) v9.shift = 40;
-  v9.x = ox * 4/3;
+  v9.x = v9.x0 = ox * 4/3;
   v9.rate = (typeof slot === "string" ||
              (job === "reaper" && (slot === 2 || slot === 5))) ? atkSpeedMul() : 1;
+  /* 17차: 추종 상태와 등장 곡선 */
+  v9.px = P.x * 4/3; v9.ref = null; v9.goal = v9.off = v9.fv = 0;
+  var L = ShadowV9.MAP[job === "knight" ? "kn" : job === "mage" ? "dl" : "mr"]; L = L && L[slot];
+  v9.t0 = 1e9; if(L) for(var i = 0; i < L.length; i++) if(L[i][0] < v9.t0) v9.t0 = L[i][0];
+  v9.alpha = v9Alpha();
 }
 function drawV9(pass){
-  if(!v9.on || typeof ShadowV9 === "undefined") return;
+  if(typeof ShadowV9 === "undefined" || !P) return;
+  if(!v9.on && !v9Echo[0].on && !v9Echo[1].on && !v9Link.on) return;
   ctx.save(); ctx.scale(0.75, 0.75); ctx.translate(-cam * 4/3, 0);
   if(pass === 1){ v9View.x = cam * 4/3; ShadowV9.begin(v9View); }
-  v9.pass = pass;
-  var alive = ShadowV9.drawSkill(ctx, v9.job, v9.slot, v9);
+  for(var i = 0; i < 2; i++){                    /* 오래된 잔향부터, 언제나 지금 그림보다 아래 */
+    var e = v9Echo[(v9EchoI + i) & 1]; if(!e.on) continue;
+    e.pass = pass;
+    if(!ShadowV9.drawSkill(ctx, e.job, e.slot, e) && pass === 2) e.on = false;
+  }
+  drawV9Link(pass);
+  if(v9.on){
+    v9.pass = pass;
+    var alive = ShadowV9.drawSkill(ctx, v9.job, v9.slot, v9);
+    if(pass === 2) v9.on = alive;
+  }
   ctx.restore();
-  if(pass === 2) v9.on = alive;
 }
 function motionAttack(idx){
   v9Start("a" + (idx + 1));
@@ -11335,15 +11502,27 @@ function motionSkill(i){
   /* 초승달 난무·수확의 일섬은 공속 버프만큼 fx 타임라인이 빨라지므로 몸도 같은 배속으로 */
   if(job === "reaper" && (i === 1 || i === 4)) opt.speed = atkSpeedMul();
   ShadowRig.skill(motionState(), i + 1, opt);
+  /* 17차 연계 빛: 앞 스킬을 쓰고 있던 때부터 0.45초 안이면 두 색을 잇는다 (궁극기는 자체 연출이 있어 제외) */
+  if(i !== 6 && v9Last.col && time - v9Last.at <= V9_LINK){
+    v9Link.on = true; v9Link.t = 0; v9Link.dir = P.face; v9Link.c0 = v9Last.col; v9Link.c1 = V9_TINT[job][i];
+    v9Link.x = Math.max(P.x*4/3 - 260, Math.min(P.x*4/3 + 260, v9Last.x)); v9Link.y = GROUND*4/3 - 60;
+    ShadowCinematic.pulse(job);
+  }
   v9Start(i + 1);
   motionSkillUntil = time + (P.castDur || 0);
 }
 function motionHit(){ ShadowRig.hit(motionState()); }   /* 평타 명중 확정: 카메라 펀치 */
 function motionHurt(){ ShadowRig.hurt(motionState()); } /* 피격 자세 (넉백은 hurtPlayer 그대로) */
-function motionCancel(){ ShadowRig.cancel(motionState()); if(P.castT <= 0) v9.on = false; }
+function motionCancel(){
+  ShadowRig.cancel(motionState());
+  if(P.castT <= 0 && v9.on){ var f = v9Follow(); if(!(f && f[3])) v9Retire(V9_FADE); }
+}
 function motionCancelAll(){
   if(typeof bodyMotion === "undefined" || !bodyMotion) return;   /* 초기화 reset() 시점 */
   Object.keys(bodyMotion).forEach(function(jb){ ShadowRig.cancel(bodyMotion[jb]); });
+  if(typeof v9Echo !== "undefined"){             /* 17차: 새 판에는 잔향을 남기지 않는다 */
+    v9.on = false; v9Echo[0].on = v9Echo[1].on = false; v9Link.on = false; v9Last.at = -9;
+  }
 }
 /* 매 프레임 몸 값 계산. 모듈은 1280x720 design px, 게임은 논리 960x540이라
    좌표·속도를 4/3배로 넘기고 그릴 때 0.75배로 줄인다 (키 design 약 228 = 논리 171).
@@ -11373,16 +11552,7 @@ function updateBodyMotion(dt){
     if(dfx.o.T > 760) dfx.on = false;
   }
   stepAirFx(dt * 1000);   /* 13차 공중 공격 그림 시계 (히트스톱 같이 멈춤) */
-  if(v9.on){
-    v9.T += dt * 1000 * v9.rate;
-    /* 11차: 추격(1)·월식(7)은 판정이 이동 후 내 발 기준이라 그림 기준점도
-       현재 P.x를 따라간다 (월식은 tx=null, 앞끝 181/230 ≈ 판정 184/230) */
-    if(job === "reaper" && (v9.slot === 1 || v9.slot === 7)){
-      var ecl = v9.slot === 7 ? mrEclipseFx() : null;
-      if(ecl){ v9.x = (ecl.tx - ecl.face*68) * 4/3; v9.dir = ecl.face; }   /* 16차: 막타 때 설 자리로 고정 */
-      else { v9.x = P.x * 4/3; v9.dir = P.face; }
-    }
-  }
+  v9Step(dt * 1000);   /* 17차: 시계·추종·등장/퇴장·잔향·연계 빛 (v17_main_snippets [C]) */
   bodyMotionOut = ShadowRig.update(motionState(), dt * 1000, {
     x:P.x * 4/3, y:feetY * 4/3, dir:P.face, world:true, dead:P.dead,
     vx:P.vx * 4/3, vy:P.vy * 4/3,
