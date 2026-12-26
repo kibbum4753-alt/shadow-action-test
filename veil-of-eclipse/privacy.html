@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veil of Eclipse — 개인정보처리방침 / Privacy Policy</title>
+<meta name="description" content="Veil of Eclipse (월식의 장막) 개인정보처리방침 / Privacy Policy — 권기쁨 (Gippeum Kwon)">
+<meta name="theme-color" content="#0a0810">
+<link rel="canonical" href="https://kibbum4753-alt.github.io/shadow-action-test/veil-of-eclipse/privacy.html">
+<style>
+  :root{
+    --bg:#08070d;
+    --bg-2:#0f0c17;
+    --card:#14101f;
+    --card-2:#1a1528;
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(224,67,92,.38);
+    --text:#e9e6f2;
+    --muted:#a39db5;
+    --accent:#e0435c;
+    --accent-2:#ff7a8f;
+    --gold:#e8c47a;
+    --radius:16px;
+    --maxw:880px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 480px at 82% -10%, rgba(224,67,92,.26), transparent 62%),
+      radial-gradient(700px 420px at -10% 8%, rgba(120,84,220,.16), transparent 60%),
+      radial-gradient(1100px 700px at 50% 115%, rgba(224,67,92,.10), transparent 65%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  a{color:var(--accent-2);text-decoration:none;border-bottom:1px solid rgba(255,122,143,.35)}
+  a:hover{color:#fff;border-bottom-color:#fff}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* ── Header ─────────────────────────────── */
+  header.top{
+    position:relative;
+    padding:44px 0 26px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;inset:auto 0 0 0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(224,67,92,.7),transparent);
+  }
+  .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .eclipse{
+    width:58px;height:58px;border-radius:50%;flex:0 0 auto;position:relative;
+    background:radial-gradient(circle at 34% 34%, #2a1f3e 0%, #120d1c 58%, #08070d 100%);
+    box-shadow:0 0 0 1.5px rgba(232,196,122,.55), 0 0 22px 4px rgba(224,67,92,.55), inset 0 0 12px rgba(0,0,0,.9);
+  }
+  .eclipse::before{
+    content:"";position:absolute;inset:-5px;border-radius:50%;
+    background:conic-gradient(from 200deg, transparent 0 30%, rgba(255,122,143,.85) 42%, rgba(232,196,122,.9) 50%, rgba(255,122,143,.85) 58%, transparent 70% 100%);
+    -webkit-mask:radial-gradient(circle, transparent 62%, #000 64%);
+            mask:radial-gradient(circle, transparent 62%, #000 64%);
+    filter:blur(.4px);
+  }
+  .titles h1{
+    margin:0;font-size:clamp(1.45rem,4.2vw,2.05rem);line-height:1.25;letter-spacing:-.01em;font-weight:800;
+  }
+  .titles h1 .en{color:var(--gold);font-weight:700}
+  .titles .sub{margin:4px 0 0;color:var(--muted);font-size:.95rem;letter-spacing:.01em}
+
+  /* ── Language switch ────────────────────── */
+  .toolbar{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+    margin-top:26px;
+  }
+  .langswitch{
+    display:inline-flex;padding:4px;border-radius:999px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+  }
+  .langswitch button{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem;
+    padding:8px 18px;border-radius:999px;color:var(--muted);background:transparent;letter-spacing:.02em;
+    transition:background .18s,color .18s,box-shadow .18s;
+  }
+  .langswitch button:hover{color:#fff}
+  .langswitch button[aria-pressed="true"]{
+    color:#fff;
+    background:linear-gradient(135deg,#b21e3a,#e0435c 60%,#ff7a8f);
+    box-shadow:0 4px 16px rgba(224,67,92,.4);
+  }
+  .meta{color:var(--muted);font-size:.88rem}
+  .meta strong{color:var(--text);font-weight:600}
+
+  /* ── Content ────────────────────────────── */
+  main{padding:30px 0 56px}
+  .lead{
+    margin:0 0 26px;padding:18px 20px;border-radius:var(--radius);
+    background:linear-gradient(135deg,rgba(224,67,92,.13),rgba(232,196,122,.06));
+    border:1px solid var(--line-strong);
+    color:#f4f1fa;font-size:1.02rem;
+  }
+  section.card{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    margin:0 0 18px;
+    box-shadow:0 10px 28px rgba(0,0,0,.28);
+  }
+  section.card h2{
+    display:flex;align-items:baseline;gap:12px;
+    margin:0 0 12px;font-size:1.13rem;line-height:1.4;letter-spacing:-.005em;font-weight:800;color:#fff;
+  }
+  section.card h2 .num{
+    flex:0 0 auto;font-size:.78rem;font-weight:800;letter-spacing:.04em;color:var(--accent-2);
+    border:1px solid var(--line-strong);border-radius:999px;padding:2px 9px;transform:translateY(-1px);
+    background:rgba(224,67,92,.10);
+  }
+  section.card h3{
+    margin:18px 0 8px;font-size:1rem;font-weight:700;color:var(--gold);letter-spacing:.01em;
+  }
+  section.card p{margin:0 0 10px;color:var(--text)}
+  section.card p:last-child{margin-bottom:0}
+  section.card ul,section.card ol{margin:6px 0 10px;padding-left:1.35em}
+  section.card li{margin:5px 0}
+  section.card li::marker{color:var(--accent-2)}
+  .muted{color:var(--muted)}
+  .note{
+    margin-top:12px;padding:12px 14px;border-radius:12px;
+    border:1px dashed var(--line-strong);background:rgba(224,67,92,.06);
+    color:#e7e2f3;font-size:.94rem;
+  }
+  .tag{
+    display:inline-block;font-size:.76rem;font-weight:700;letter-spacing:.02em;
+    padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);
+    background:rgba(255,255,255,.04);margin-left:6px;vertical-align:middle;
+  }
+  .table-scroll{overflow-x:auto;margin:12px 0 6px;border-radius:12px;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem;background:rgba(0,0,0,.18)}
+  th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  th{background:rgba(224,67,92,.12);color:#ffd7de;font-weight:700;white-space:nowrap;font-size:.86rem;letter-spacing:.02em}
+  td strong{color:#fff}
+  .contact-box{
+    display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;
+    margin-top:6px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+    font-size:1rem;
+  }
+  .contact-box .label{color:var(--muted);font-size:.86rem;margin-right:-14px}
+  .contact-box a{font-weight:700;color:#fff;border-bottom:1px solid var(--accent-2)}
+  footer{
+    border-top:1px solid var(--line);padding:26px 0 46px;color:var(--muted);font-size:.86rem;
+  }
+  footer .foot-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  [hidden]{display:none !important}
+  @media (max-width:560px){
+    body{font-size:15px}
+    section.card{padding:18px 16px}
+    .titles h1{font-size:1.38rem}
+    .eclipse{width:48px;height:48px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    header.top::after,.langswitch{display:none}
+    section.card,.lead{background:#fff;border-color:#ccc;box-shadow:none;color:#111}
+    section.card h2,section.card p,td,li{color:#111}
+    a{color:#111}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="eclipse" aria-hidden="true"></div>
+      <div class="titles">
+        <h1>Veil of Eclipse <span class="en">월식의 장막</span>&nbsp;— 개인정보처리방침</h1>
+        <p class="sub" id="subtitle-ko">Privacy Policy · 시행일 2026년 12월 26일</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="langswitch" role="group" aria-label="언어 선택 / Language">
+        <button type="button" id="btn-ko" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
+        <button type="button" id="btn-en" data-lang="en" aria-pressed="false" lang="en">English</button>
+      </div>
+      <div class="meta" id="meta-ko">시행일 <strong>2026-12-26</strong> · 최종 갱신 2026-12-26</div>
+      <div class="meta" id="meta-en" hidden>Effective date <strong>2026-12-26</strong> · Last updated 2026-12-26</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ══════════════════ KOREAN ══════════════════ -->
+<article lang="ko" id="panel-ko">
+
+  <p class="lead">
+    본 개인정보처리방침은 모바일 게임 <strong>Veil of Eclipse (월식의 장막)</strong>의 개발자 <strong>권기쁨 (Gippeum Kwon)</strong>이
+    앱에서 사용자의 정보를 어떻게 처리하는지 설명합니다. 이 앱은 <strong>이용자의 개인정보를 직접 수집하지 않으며</strong>, 게임 진행 데이터는
+    기기 내부에만 저장됩니다. 다만 보상형 광고, 인앱결제, 게임 서비스 연동을 위해 아래 제3자(Google) 서비스를 사용합니다.
+  </p>
+
+  <section class="card">
+    <h2><span class="num">01</span>개요 및 적용 범위</h2>
+    <p>이 방침은 Google Play에서 제공되는 <strong>Veil of Eclipse</strong> 앱(이하 "앱")과 그 안에서 이루어지는 모든 기능에 적용됩니다.</p>
+    <ul>
+      <li><strong>앱 이름</strong>: Veil of Eclipse (월식의 장막)</li>
+      <li><strong>개발자</strong>: 권기쁨 (Gippeum Kwon)</li>
+      <li><strong>연락처 이메일</strong>: <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a></li>
+      <li><strong>시행일</strong>: 2026년 12월 26일</li>
+    </ul>
+    <p class="muted">앱을 설치·이용하는 것은 본 방침의 내용에 동의하는 것으로 간주됩니다. 동의하지 않는 경우 앱 이용을 중단하고 삭제할 수 있습니다.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">02</span>개발자가 직접 수집하는 정보</h2>
+    <p><strong>개발자는 별도의 서버를 운영하지 않으며, 이용자의 개인정보를 직접 수집·저장·전송하지 않습니다.</strong></p>
+    <ul>
+      <li><strong>회원가입 없음</strong>: 앱은 자체 계정 가입을 요구하지 않으며, 이름·이메일·전화번호·주소 등을 묻지 않습니다.</li>
+      <li><strong>기기 내 로컬 저장</strong>: 게임 진행 상황(캐릭터, 레벨, 재화, 장비·룬, 스테이지 클리어 기록, 설정 등)은 이용자 기기 내부의 앱 전용 저장 공간에만 저장되며, 개발자의 서버로 전송되지 않습니다.</li>
+      <li><strong>권한 요청 최소화</strong>: 앱은 위치, 연락처, 카메라, 마이크, 사진 등 불필요한 기기 권한을 요청하지 않습니다.</li>
+    </ul>
+    <div class="note">기기 내 저장 데이터는 앱을 삭제하거나 앱 내 데이터 초기화 기능을 사용하면 함께 삭제됩니다. 해당 데이터는 개발자가 열람하거나 보관할 수 없습니다.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">03</span>제3자 서비스(Google) 및 처리되는 정보</h2>
+    <p>앱은 다음의 Google 서비스와 연동되며, 이 서비스들은 각자의 개인정보처리방침에 따라 정보를 처리합니다. 실제 연동 여부는 앱 버전 및 이용자의 선택(광고 시청, 로그인, 결제 등)에 따라 달라질 수 있습니다.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>서비스</th>
+            <th>목적</th>
+            <th>처리될 수 있는 정보</th>
+            <th>이용자의 선택</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Google AdMob</strong><br><span class="muted">보상형 광고</span></td>
+            <td>이용자가 직접 선택하는 보상형 광고의 게재·측정 및 부정 방지</td>
+            <td>광고 ID(Android Advertising ID), 앱 세트 ID, 기기 IP 주소(대략적인 지역 추정), 앱 상호작용 정보(실행·탭·영상 시청 등), 진단 정보(성능·오류·발열 등)</td>
+            <td>광고를 보지 않아도 게임 진행 가능. 기기 설정에서 광고 ID 재설정·삭제 및 맞춤 광고 해제 가능</td>
+          </tr>
+          <tr>
+            <td><strong>Google Play Games Services</strong><br><span class="muted">게임 서비스</span></td>
+            <td>리더보드 순위, 업적, 클라우드 세이브 등 게임 기능 제공</td>
+            <td>Play 게임 계정 식별 정보(플레이어 ID, 게이머 태그, 아바타), 게임 진행·점수·업적 데이터, 세이브 데이터</td>
+            <td>로그인은 선택 사항. Google 계정 또는 Play 게임 프로필에서 데이터 삭제 가능</td>
+          </tr>
+          <tr>
+            <td><strong>Google Play Billing</strong><br><span class="muted">인앱결제</span></td>
+            <td>인앱 상품(광고 제거, 스타터 패키지, 스킨, 펫 등)의 결제 및 구매 검증·복원</td>
+            <td>결제 정보(카드번호, 청구지 주소 등)는 <strong>Google이 직접 처리</strong>하며 개발자는 열람·보관하지 않습니다. 개발자는 구매 확인을 위해 구매 영수증·주문 ID·구매 토큰만 전달받습니다.</td>
+            <td>결제는 이용자가 원할 때만 선택적으로 진행</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Google의 정보 처리</h3>
+    <ul>
+      <li>Google 개인정보처리방침: <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">https://policies.google.com/privacy</a></li>
+      <li>Google 광고 및 데이터 사용 안내: <a href="https://policies.google.com/technologies/ads" rel="noopener" target="_blank">https://policies.google.com/technologies/ads</a></li>
+      <li>Google Play 서비스 약관: <a href="https://policies.google.com/terms" rel="noopener" target="_blank">https://policies.google.com/terms</a></li>
+    </ul>
+    <p class="muted">Google은 위 서비스 제공을 위해 정보를 미국 등 대한민국 외 국가에서 처리할 수 있습니다.</p>
+    <div class="note">
+      <strong>개발자는 카드번호·계좌번호 등 결제 수단 정보를 요구하거나 보관하지 않습니다.</strong> 모든 결제는 Google Play 결제 시스템을 통해서만 처리됩니다.
+      광고 ID를 원하지 않는 경우 Android 기기 설정 &gt; 개인정보 보호 &gt; 광고에서 재설정하거나 삭제할 수 있으며, 가급적 이용자 추적을 거부하는 설정을 사용할 수 있습니다.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">04</span>정보의 이용 목적</h2>
+    <ul>
+      <li>게임 진행 데이터의 기기 내 저장 및 불러오기, 게임 기능(성장, 전투, 보스, 아레나 기록 등) 제공</li>
+      <li>이용자가 선택한 보상형 광고 제공 및 보상 지급, 광고 성과 측정·부정 방지</li>
+      <li>인앱 상품 결제 처리·구매 검증·구매 복원</li>
+      <li>리더보드·업적·클라우드 저장 등 선택적 게임 서비스 제공</li>
+      <li>이용자 문의 응대 및 분쟁 처리, 관련 법령상 의무 이행</li>
+    </ul>
+    <p>개발자는 수집한 정보를 판매하거나, 본 방침에 명시된 목적 외로 이용하지 않습니다. 앱 내에는 강제 전면광고·배너광고가 없습니다.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">05</span>보관 기간 및 파기</h2>
+    <ul>
+      <li><strong>기기 내 로컬 데이터</strong>: 이용자가 앱을 삭제하거나 앱 내 초기화를 실행할 때까지 기기에 보관되며, 이후 복구할 수 없습니다.</li>
+      <li><strong>Google 서비스 데이터</strong>: Google의 개인정보처리방침 및 보관 정책에 따라 Google이 보관·파기합니다.</li>
+      <li><strong>문의·요청 기록</strong>: 이메일로 삭제·열람 요청을 보낸 경우, 해당 요청을 처리하고 분쟁 대응에 필요한 최소 기간 동안만 보관한 뒤 파기합니다.</li>
+    </ul>
+    <h3>삭제 요청 방법</h3>
+    <ol>
+      <li><strong>기기 데이터</strong>: 앱 삭제 또는 앱 내 데이터 초기화 기능으로 즉시 삭제할 수 있습니다.</li>
+      <li><strong>개발자에게 삭제 요청</strong>: <a href="mailto:kibbum4753@gmail.com?subject=Veil%20of%20Eclipse%20데이터%20삭제%20요청">kibbum4753@gmail.com</a>으로 제목에 "데이터 삭제 요청"을 적어 보내주시면, 본인 확인 후 지체 없이(늦어도 30일 이내) 처리 결과를 회신합니다.</li>
+      <li><strong>Google 서비스 데이터</strong>: Play 게임 프로필 또는 Google 계정 설정에서 직접 삭제하거나, 위 이메일로 문의해 안내를 받을 수 있습니다.</li>
+    </ol>
+    <div class="note">개발자는 별도 서버에 이용자 데이터를 보관하지 않으므로, 요청 시 보관 중인 정보가 없음을 확인해 드리는 방식으로 처리될 수 있습니다.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">06</span>아동의 개인정보 보호</h2>
+    <p>앱은 만 13세 미만의 아동(대한민국 법령상 만 14세 미만 아동 포함)을 대상으로 하지 않으며, 아동의 개인정보를 고의로 수집하지 않습니다.</p>
+    <ul>
+      <li>보호자께서 자녀가 개인정보를 제공하였다고 판단되는 경우 <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a>으로 연락해 주시면, 확인 후 해당 정보를 즉시 삭제하겠습니다.</li>
+      <li>아동이 앱 내 인앱결제 또는 광고를 이용하는 경우 보호자의 동의와 감독이 필요합니다. Google Play의 가족 보호자 설정(구매 승인, 자녀 계정 관리)을 이용할 수 있습니다.</li>
+      <li>만 14세 미만 아동의 개인정보 처리에는 법정대리인의 동의가 필요하며, 앱 자체는 아동의 개인정보를 수집하지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">07</span>정보의 보안</h2>
+    <ul>
+      <li>앱은 개인정보를 직접 수집하지 않으며, 제3자 서비스와의 통신은 HTTPS/TLS 암호화 연결을 사용합니다.</li>
+      <li>결제 정보는 Google Play 결제 시스템이 처리하며, 개발자는 카드번호 등 민감한 결제 정보를 보관하지 않습니다.</li>
+      <li>인터넷을 통한 전송이나 전자적 저장 방식은 100% 안전을 보장할 수 없으므로, 이용자 기기의 잠금 설정 등 기본적인 보안 관리에 협조해 주시기 바랍니다.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">08</span>이용자의 권리</h2>
+    <p>이용자는 관련 법령에 따라 자신의 정보에 대한 열람·정정·삭제·처리 정지를 요구할 수 있습니다. 앱 자체는 개인정보를 수집하지 않으므로, 제3자 서비스(Google)에 관한 사항은 Google의 개인정보처리방침 및 계정 설정을 통해 행사할 수 있습니다.</p>
+    <ul>
+      <li>기기 내 게임 데이터의 삭제: 앱 삭제 또는 앱 내 초기화</li>
+      <li>광고 ID 재설정·맞춤 광고 해제: Android 기기 설정 &gt; 개인정보 보호 &gt; 광고</li>
+      <li>Play 게임 데이터 삭제: Play 게임 프로필 또는 Google 계정 설정</li>
+      <li>개발자 문의: <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">09</span>방침의 변경</h2>
+    <p>앱 기능 추가(예: 새로운 제3자 서비스 연동) 또는 관련 법령·정책 변경 시 본 방침이 개정될 수 있습니다. 중요한 변경이 있는 경우 본 페이지에 개정 내용과 시행일을 게시하며, 필요한 경우 앱 내 공지를 통해 안내합니다.</p>
+    <p class="muted">개정된 방침은 본 페이지에 게시된 시점부터 효력이 발생합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">10</span>문의처</h2>
+    <p>개인정보 처리에 관한 문의, 불만, 삭제 요청은 아래로 연락해 주시기 바랍니다.</p>
+    <div class="contact-box">
+      <span class="label">개발자</span><span><strong>권기쁨 (Gippeum Kwon)</strong></span>
+      <span class="label">이메일</span><a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a>
+    </div>
+  </section>
+
+</article>
+
+<!-- ══════════════════ ENGLISH ══════════════════ -->
+<article lang="en" id="panel-en" hidden>
+
+  <p class="lead">
+    This Privacy Policy explains how <strong>Gippeum Kwon</strong>, the developer of the mobile game
+    <strong>Veil of Eclipse</strong>, handles your information. The app <strong>does not directly collect personal information</strong>;
+    your game progress is stored only on your device. We use the third-party (Google) services listed below for rewarded ads,
+    in-app purchases and game services.
+  </p>
+
+  <section class="card">
+    <h2><span class="num">01</span>Overview &amp; Scope</h2>
+    <p>This policy applies to the <strong>Veil of Eclipse</strong> app (the "App") distributed on Google Play and to all features within it.</p>
+    <ul>
+      <li><strong>App name</strong>: Veil of Eclipse (월식의 장막)</li>
+      <li><strong>Developer</strong>: Gippeum Kwon (권기쁨)</li>
+      <li><strong>Contact email</strong>: <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a></li>
+      <li><strong>Effective date</strong>: December 26, 2026</li>
+    </ul>
+    <p class="muted">By installing or using the App, you agree to this policy. If you do not agree, you may stop using the App and uninstall it.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">02</span>Information the Developer Collects</h2>
+    <p><strong>The developer does not operate any server and does not directly collect, store or transmit your personal information.</strong></p>
+    <ul>
+      <li><strong>No sign-up</strong>: The App has no account registration of its own and does not ask for your name, email, phone number or address.</li>
+      <li><strong>Local storage on your device</strong>: Game progress (characters, level, currency, equipment/runes, stage clear records, settings, etc.) is stored only in the App's private storage on your device and is not sent to the developer's server.</li>
+      <li><strong>Minimal permissions</strong>: The App does not request unnecessary device permissions such as location, contacts, camera, microphone or photos.</li>
+    </ul>
+    <div class="note">Data stored on your device is deleted when you uninstall the App or use the in-app reset feature. The developer cannot access or retain this data.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">03</span>Third-Party Services (Google) &amp; Data They Process</h2>
+    <p>The App integrates the following Google services, each of which processes information under its own privacy policy. Whether each service is active depends on the App version and your choices (watching ads, signing in, making purchases, etc.).</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Purpose</th>
+            <th>Data that may be processed</th>
+            <th>Your choice</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Google AdMob</strong><br><span class="muted">Rewarded ads</span></td>
+            <td>Delivery, measurement and fraud prevention for optional rewarded ads that you choose to watch</td>
+            <td>Advertising ID (Android Advertising ID), app set ID, IP address (approximate location estimate), app interactions (launch, taps, video views), diagnostics (performance, errors, energy usage)</td>
+            <td>Game progress does not require watching ads. You can reset or delete your Advertising ID and opt out of personalized ads in device settings</td>
+          </tr>
+          <tr>
+            <td><strong>Google Play Games Services</strong><br><span class="muted">Game services</span></td>
+            <td>Leaderboards, achievements and cloud saves</td>
+            <td>Play Games account identifiers (player ID, gamer tag, avatar), gameplay/score/achievement data, saved game data</td>
+            <td>Sign-in is optional. You can delete data from your Play Games profile or Google Account</td>
+          </tr>
+          <tr>
+            <td><strong>Google Play Billing</strong><br><span class="muted">In-app purchases</span></td>
+            <td>Processing and verification of in-app purchases (ad removal, starter package, skins, pets, etc.) and purchase restoration</td>
+            <td>Payment details (card number, billing address, etc.) are <strong>processed directly by Google</strong>; the developer never sees or stores them. The developer receives only purchase receipts, order IDs and purchase tokens to verify and grant purchases.</td>
+            <td>Purchases are always optional and made only when you choose</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>How Google handles data</h3>
+    <ul>
+      <li>Google Privacy Policy: <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">https://policies.google.com/privacy</a></li>
+      <li>How Google uses data in advertising: <a href="https://policies.google.com/technologies/ads" rel="noopener" target="_blank">https://policies.google.com/technologies/ads</a></li>
+      <li>Google Terms of Service: <a href="https://policies.google.com/terms" rel="noopener" target="_blank">https://policies.google.com/terms</a></li>
+    </ul>
+    <p class="muted">Google may process information in countries outside the Republic of Korea, including the United States, to provide these services.</p>
+    <div class="note">
+      <strong>The developer never requests or stores payment details such as card or bank account numbers.</strong> All purchases are processed solely through Google Play's billing system.
+      If you do not want an Advertising ID, you can reset or delete it in Android Settings &gt; Privacy &gt; Ads, and you may opt out of ads personalization there.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">04</span>How Information Is Used</h2>
+    <ul>
+      <li>To save and load game progress on your device and provide game features (growth, combat, bosses, arena records, etc.)</li>
+      <li>To show optional rewarded ads, grant rewards, measure ad performance and prevent fraud</li>
+      <li>To process in-app purchases, verify purchases and restore them</li>
+      <li>To provide optional game services such as leaderboards, achievements and cloud saves</li>
+      <li>To respond to your inquiries, resolve disputes and comply with applicable legal obligations</li>
+    </ul>
+    <p>The developer does not sell collected information or use it for purposes other than those stated in this policy. The App contains no forced interstitial ads or banner ads.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">05</span>Retention &amp; Deletion</h2>
+    <ul>
+      <li><strong>Local data on your device</strong>: kept on the device until you uninstall the App or use the in-app reset; it cannot be recovered afterwards.</li>
+      <li><strong>Google service data</strong>: retained and deleted by Google in accordance with Google's privacy policy and retention practices.</li>
+      <li><strong>Inquiry/request records</strong>: if you send a deletion or access request by email, it is kept only for as long as needed to handle the request and respond to disputes, then deleted.</li>
+    </ul>
+    <h3>How to request deletion</h3>
+    <ol>
+      <li><strong>Device data</strong>: deleted immediately by uninstalling the App or using the in-app data reset.</li>
+      <li><strong>Request to the developer</strong>: email <a href="mailto:kibbum4753@gmail.com?subject=Veil%20of%20Eclipse%20data%20deletion%20request">kibbum4753@gmail.com</a> with the subject "Data Deletion Request". After verifying your identity, we will respond without undue delay (within 30 days at the latest).</li>
+      <li><strong>Google service data</strong>: delete it directly in your Play Games profile or Google Account settings, or contact us by email for guidance.</li>
+    </ol>
+    <div class="note">Because the developer keeps no user data on a server, requests may be handled by confirming that no data is held.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">06</span>Children's Privacy</h2>
+    <p>The App is not directed to children under the age of 13 (including children under 14 under the laws of the Republic of Korea), and we do not knowingly collect personal information from children.</p>
+    <ul>
+      <li>If a parent or guardian believes a child has provided personal information, please contact <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a>; after verification we will delete it promptly.</li>
+      <li>Where a child uses in-app purchases or ads, parental consent and supervision are required. You can use Google Play's Family settings (purchase approval, child accounts).</li>
+      <li>Processing personal information of children under 14 requires consent from a legal guardian; the App itself does not collect children's personal information.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">07</span>Security</h2>
+    <ul>
+      <li>The App does not directly collect personal information, and communication with third-party services uses HTTPS/TLS encryption.</li>
+      <li>Payment information is processed by Google Play's billing system; the developer does not store sensitive payment details such as card numbers.</li>
+      <li>No method of transmission over the internet or electronic storage is 100% secure. Please use basic protections such as a screen lock on your device.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">08</span>Your Rights</h2>
+    <p>Under applicable law, you may request access to, correction of, deletion of, or restriction of processing of your information. As the App itself collects no personal information, matters concerning third-party services (Google) can be exercised through Google's privacy policy and your account settings.</p>
+    <ul>
+      <li>Delete local game data: uninstall the App or use the in-app reset</li>
+      <li>Reset your Advertising ID / opt out of personalized ads: Android Settings &gt; Privacy &gt; Ads</li>
+      <li>Delete Play Games data: Play Games profile or Google Account settings</li>
+      <li>Contact the developer: <a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">09</span>Changes to This Policy</h2>
+    <p>This policy may be updated when the App adds features (for example, integrating a new third-party service) or when laws or policies change. For material changes, we will post the changes and the effective date on this page and, where necessary, announce them in the App.</p>
+    <p class="muted">Updated policies take effect when posted on this page.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">10</span>Contact</h2>
+    <p>For questions, complaints or deletion requests regarding personal information, please contact us:</p>
+    <div class="contact-box">
+      <span class="label">Developer</span><span><strong>Gippeum Kwon (권기쁨)</strong></span>
+      <span class="label">Email</span><a href="mailto:kibbum4753@gmail.com">kibbum4753@gmail.com</a>
+    </div>
+  </section>
+
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© 2026 Gippeum Kwon · Veil of Eclipse</span>
+    <span>개인정보처리방침 / Privacy Policy · Effective 2026-12-26</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ko = document.getElementById('panel-ko');
+  var en = document.getElementById('panel-en');
+  var btnKo = document.getElementById('btn-ko');
+  var btnEn = document.getElementById('btn-en');
+  var subKo = document.getElementById('subtitle-ko');
+  var metaKo = document.getElementById('meta-ko');
+  var metaEn = document.getElementById('meta-en');
+  var titleKo = 'Veil of Eclipse — 개인정보처리방침';
+  var titleEn = 'Veil of Eclipse — Privacy Policy';
+  var subEnText = 'Privacy Policy · Effective December 26, 2026';
+
+  function setLang(lang){
+    var isEn = (lang === 'en');
+    ko.hidden = isEn;
+    en.hidden = !isEn;
+    btnKo.setAttribute('aria-pressed', String(!isEn));
+    btnEn.setAttribute('aria-pressed', String(isEn));
+    metaKo.hidden = isEn;
+    metaEn.hidden = !isEn;
+    subKo.textContent = isEn ? subEnText : 'Privacy Policy · 시행일 2026년 12월 26일';
+    document.documentElement.lang = isEn ? 'en' : 'ko';
+    document.title = isEn ? titleEn : titleKo;
+  }
+  btnKo.addEventListener('click', function(){ setLang('ko'); });
+  btnEn.addEventListener('click', function(){ setLang('en'); });
+
+  // Optional deep link: ?lang=en
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q && q.toLowerCase().indexOf('en') === 0) setLang('en');
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
