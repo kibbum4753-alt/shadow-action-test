@@ -182,7 +182,7 @@
     <div class="brand">
       <div class="eclipse" aria-hidden="true"></div>
       <div class="titles">
-        <h1>Veil of Eclipse <span class="en">월식의 장막</span>&nbsp;— 개인정보처리방침</h1>
+        <h1>Veil of Eclipse <span class="en">월식의 장막</span>&nbsp;— <span id="h1-suffix">개인정보처리방침</span></h1>
         <p class="sub" id="subtitle-ko">Privacy Policy · 시행일 2026년 12월 26일</p>
       </div>
     </div>
@@ -532,8 +532,9 @@
   var subKo = document.getElementById('subtitle-ko');
   var metaKo = document.getElementById('meta-ko');
   var metaEn = document.getElementById('meta-en');
-  var titleKo = 'Veil of Eclipse — 개인정보처리방침';
-  var titleEn = 'Veil of Eclipse — Privacy Policy';
+  var titleKo = 'Veil of Eclipse — 개인정보처리방침 / Privacy Policy';
+  var titleEn = 'Veil of Eclipse — Privacy Policy / 개인정보처리방침';
+  var h1Suffix = document.getElementById('h1-suffix');
   var subEnText = 'Privacy Policy · Effective December 26, 2026';
 
   function setLang(lang){
@@ -545,6 +546,7 @@
     metaKo.hidden = isEn;
     metaEn.hidden = !isEn;
     subKo.textContent = isEn ? subEnText : 'Privacy Policy · 시행일 2026년 12월 26일';
+    if (h1Suffix) h1Suffix.textContent = isEn ? 'Privacy Policy' : '개인정보처리방침';
     document.documentElement.lang = isEn ? 'en' : 'ko';
     document.title = isEn ? titleEn : titleKo;
   }
